@@ -656,6 +656,13 @@ function zoomContinu(){if(!map)return;
      le fond nu pendant un dixieme de seconde. */
   map.setZoomAround(pt,c,{animate:true,duration:.12});
  }
+ /* Pendant son animation de zoom, Leaflet ignore le glissement : il fallait
+    attendre la fin (~250 ms) avant de pouvoir deplacer la carte. Des que la main
+    se pose, on termine l'animation en cours pour rendre la main tout de suite. */
+ var fini=function(){
+  try{if(map._animatingZoom&&map._onZoomTransitionEnd)map._onZoomTransitionEnd()}catch(e2){}};
+ ['pointerdown','mousedown','touchstart'].forEach(function(ev){
+  map.getContainer().addEventListener(ev,fini,{capture:true,passive:true})});
  map.getContainer().addEventListener('wheel',function(e){
   e.preventDefault();
   var d=e.deltaY;
