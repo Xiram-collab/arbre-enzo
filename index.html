@@ -340,9 +340,56 @@ body.plein #hint{display:none}
 #side .eph .ev .pn b{font:700 12.5px system-ui;line-height:1.3}
 #side .eph .ev .pn i{font:11.5px system-ui;font-style:normal;color:var(--soft);line-height:1.35}
 #side .eph .ev .pn em{font:600 11.5px system-ui;font-style:normal;color:#8a6d3b;line-height:1.35}
+
+/* ---- Éphéméride en pleine page ---- */
+#s-eph{display:none}#s-eph.on{display:flex;flex-direction:column;min-height:0;flex:1}
+#ephwrap{flex:1;min-height:0;overflow:auto;padding:14px 16px 24px}
+#ephwrap .eph{max-width:900px;margin:0 auto}
+#ephwrap .mois{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+#ephwrap .mois button{border:1.5px solid var(--rule);background:#fff;border-radius:999px;
+ padding:8px 14px;font:700 13.5px system-ui;color:var(--ink);cursor:pointer;width:auto;
+ text-transform:capitalize}
+#ephwrap .mois button.on{background:var(--ink);color:var(--pap);border-color:var(--ink)}
+#ephwrap .jl{display:flex;align-items:center;gap:9px;margin:0 0 10px}
+#ephwrap .jl span{font:700 13px system-ui;color:var(--soft)}
+#ephwrap .jl select{border:1.5px solid var(--rule);border-radius:10px;padding:8px 11px;
+ font:600 13.5px system-ui;background:#fff;color:var(--ink);min-width:170px}
+#ephwrap .typ{display:flex;gap:6px;margin:0 0 12px;max-width:420px}
+#ephwrap .typ button{flex:1;border:1.5px solid var(--rule);background:#fff;border-radius:999px;
+ padding:8px 6px;font:700 13.5px system-ui;color:var(--ink);cursor:pointer;width:auto}
+#ephwrap .typ button.on{background:var(--ink);color:var(--pap);border-color:var(--ink)}
+#ephwrap .onote{color:var(--soft);font:13px/1.5 system-ui;margin:0 0 6px}
+#ephwrap .ecpt{font:800 14px system-ui;color:var(--ink);margin:14px 0 2px;
+ border-top:1px solid var(--rule);padding-top:12px}
+#ephwrap h3.ejour{font:800 15px Georgia,serif;color:var(--ink);margin:16px 0 4px;
+ text-transform:capitalize}
+#ephwrap .ev{display:flex;align-items:flex-start;gap:9px;width:100%;text-align:left;border:0;
+ background:none;cursor:pointer;border-radius:10px;padding:8px 10px;color:var(--ink)}
+#ephwrap .ev:hover{background:#f0ead9}
+#ephwrap .ev .dot{margin-top:5px;flex:0 0 auto;width:10px;height:10px}
+#ephwrap .ev .pn{display:flex;flex-direction:column;min-width:0}
+#ephwrap .ev .pn b{font:700 15px system-ui;line-height:1.35}
+#ephwrap .ev .pn i{font:13.5px system-ui;font-style:normal;color:var(--soft);line-height:1.4}
+#ephwrap .ev .pn em{font:700 13.5px system-ui;font-style:normal;color:#8a6d3b;line-height:1.4}
+@media(max-width:760px){
+ #ephwrap{padding:12px 12px 20px}
+ #ephwrap .mois button{padding:7px 11px;font-size:12.5px}
+ #ephwrap .jl select{flex:1;min-width:0}
+ #ephwrap .ev .pn b{font-size:14.5px}
+}
+
+#ephwrap .cadre{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+#ephwrap .fam{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+#ephwrap .fam .fb{border:1.5px solid var(--rule);background:#fff;border-radius:999px;
+ padding:6px 12px;font:700 12.5px system-ui;color:var(--ink);cursor:pointer;width:auto;
+ display:flex;align-items:center;gap:6px}
+#ephwrap .fam .fb.on{color:#fff}
+#ephwrap .fam .fb.raz{border-style:dashed;color:var(--soft)}
+@media(max-width:760px){#ephwrap .cadre{flex-direction:column;gap:8px}
+ #ephwrap .cadre .jl{width:100%}}
 </style></head><body>
 <header><div class="top"><h1>L'arbre d'Enzo Boiteau</h1>
-<nav><button id="n-arbre" aria-pressed="true">Arbre</button><button id="n-carte" aria-pressed="false">Carte</button></nav></div>
+<nav><button id="n-arbre" aria-pressed="true">Arbre</button><button id="n-carte" aria-pressed="false">Carte</button><button id="n-eph" aria-pressed="false">Éphéméride</button></nav></div>
 <p id="sub"><span id="cpt"></span><label for="vue" class="vl">Arbre de</label><select id="vue" class="mini"></select><button id="racine" class="mini" style="display:none"></button><span id="etat"></span></p></header>
 <main>
  <section id="s-arbre" class="on">
@@ -360,6 +407,7 @@ body.plein #hint{display:none}
    </div>
   </div>
  </section>
+ <section id="s-eph"><div id="ephwrap"></div></section>
  <section id="s-carte">
   <div id="mapwrap"><div id="side"></div><div id="map"><div id="warn"></div><div id="mhint"></div><button id="burger">Lieux</button></div></div>
   <div class="bar" id="tbar"><b id="anlab">Toutes les époques</b><input type="range" id="an" step="1" aria-label="Année"><div class="ctl"><button id="an-play">▶ Animer</button><button id="an-tout">Tout</button></div></div>
@@ -380,5 +428,5 @@ body.plein #hint{display:none}
 <script defer src="monde.js"></script>
 <script src="jspdf.js"></script>
 <script src="svg2pdf.js"></script>
-<script src="app.js?v=1798315168"></script>
+<script src="app.js?v=1798315505"></script>
 </body></html>
