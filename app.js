@@ -834,6 +834,68 @@ function ephDetails(id){
  if(p.notes){var t=String(p.notes).replace(/\*\*/g,'').replace(/\s+/g,' ').trim();
   if(t)out.push(['Note',t.length>220?t.slice(0,220)+'\u2026':t])}
  return out}
+
+/* ---------- les records de la famille, sur le meme perimetre ---------- */
+function ephPorte(){
+ var vus=Object.keys(LY.Y||{});
+ (LY.fr||[]).forEach(function(i){if(vus.indexOf(i)<0)vus.push(i)});
+ return vus.filter(function(id){return !MFIL.size||MFIL.has(bidx(id))})}
+function ephRecords(){
+ var ids=ephPorte(),R=[];
+ var pre=function(q){return NOM(q)};
+ /* la plus longue vie */
+ var mx=null,mn=null;
+ ids.forEach(function(i){var p=P(i);if(!p)return;var a=ageAuDeces(p);
+  if(a==null||a>115)return;
+  if(!mx||a>mx.v)mx={id:i,v:a};
+  if(!mn||a<mn.v)mn={id:i,v:a}});                 /* les morts en bas age comptent */
+ if(mx)R.push({t:'La plus longue vie',id:mx.id,v:mx.v+' ans'});
+ if(mn)R.push({t:'La plus courte vie',id:mn.id,
+  v:mn.v===0?'morte avant un an'.replace('morte',FEM(P(mn.id))?'morte':'mort')
+   :mn.v+(mn.v>1?' ans':' an')});
+ /* naissances extremes */
+ var vieux=null,jeune=null;
+ ids.forEach(function(i){var p=P(i);if(!p)return;
+  var a=parseInt(AN2(p.nais.d),10);if(!a||a<1300||a>new Date().getFullYear())return;
+  if(!vieux||a<vieux.v)vieux={id:i,v:a};
+  if(!jeune||a>jeune.v)jeune={id:i,v:a}});
+ if(vieux)R.push({t:'La plus ancienne naissance',id:vieux.id,v:'en '+vieux.v});
+ if(jeune)R.push({t:'La plus récente',id:jeune.id,v:'en '+jeune.v});
+ /* le doyen parmi les vivants */
+ var viv=null;
+ ids.forEach(function(i){var p=P(i);if(!p||p.dec.mort||AN2(p.dec.d))return;
+  var q=jm(p.nais.d),a=parseInt(AN2(p.nais.d),10);if(!a)return;
+  var age=q?ansDepuis(q.j,q.m,q.a):(new Date().getFullYear()-a);
+  if(age<0||age>112)return;
+  if(!viv||age>viv.v)viv={id:i,v:age}});
+ if(viv)R.push({t:'Le doyen aujourd’hui',id:viv.id,v:viv.v+' ans'});
+ /* mariages */
+ var mar=null,jm2=null;
+ ids.forEach(function(i){var p=P(i);if(!p)return;var q=mariageDe(p);if(!q)return;
+  if(!mar||q.a<mar.v)mar={id:i,v:q.a};
+  var a=ageA(p,q.j,q.m,q.a);
+  if(a!=null&&a>=10&&(!jm2||a<jm2.v))jm2={id:i,v:a}});
+ if(mar)R.push({t:'Le plus ancien mariage',id:mar.id,v:'en '+mar.v});
+ if(jm2)R.push({t:'Marié le plus jeune',id:jm2.id,v:jm2.v+' ans'});
+ /* la plus grande fratrie connue */
+ var fr=null;
+ ids.forEach(function(i){var n=enfantsDe(i).length;
+  if(n>1&&(!fr||n>fr.v))fr={id:i,v:n}});
+ if(fr)R.push({t:'Le plus d’enfants',id:fr.id,v:fr.v+' enfants'});
+ return R}
+function ephEncadre(box){
+ var R=ephRecords();if(!R.length)return;
+ var t=document.createElement('p');t.className='lab';t.textContent='Les records de la famille';
+ box.appendChild(t);
+ var g=document.createElement('div');g.className='recs';
+ R.forEach(function(r){var p=P(r.id);if(!p)return;
+  var b=document.createElement('button');b.className='rec';
+  var an=[AN2(p.nais.d),AN2(p.dec.d)].filter(Boolean).join('\u2013');
+  b.innerHTML='<u>'+E(r.t)+'</u><b>'+E(NOM(p))+'</b>'+
+   '<i>'+E(r.v)+(an?' \u00b7 '+E(an):'')+'</i>';
+  b.onclick=function(){onglet('arbre');fiche(r.id)};
+  g.appendChild(b)});
+ box.appendChild(g)}
 function ephPanneau(side){
  var box=document.createElement('div');box.className='eph';
  var intro=document.createElement('div');intro.className='intro';
@@ -918,7 +980,10 @@ function ephPanneau(side){
   bt3.textContent='Toutes les familles';
   bt3.onclick=function(){MFIL.clear();majEph()};fam.appendChild(bt3)}
  box.appendChild(fam);
+ ephEncadre(box);
  /* la liste */
+ var tl=document.createElement('p');tl.className='lab';tl.textContent='Les événements';
+ box.appendChild(tl);
  var evts=ephEvts();
  var cpt=document.createElement('div');cpt.className='ecpt';
  var quoi=EPH.type==='naissance'?'naissance':EPH.type==='deces'?'d\u00e9c\u00e8s'
