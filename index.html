@@ -401,6 +401,20 @@ body.plein #hint{display:none}
 #ephwrap h3.ejour.auj{color:#8a6d3b}
 #ephwrap h3.ejour .bdg{font:800 10.5px system-ui;letter-spacing:.6px;text-transform:uppercase;
  background:#8a6d3b;color:#fff;border-radius:999px;padding:3px 8px}
+
+/* la colonne de droite : ce que l'on sait d'autre */
+#ephwrap .ev{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.05fr);
+ gap:10px 20px;align-items:start}
+#ephwrap .ev .det{border-left:1px solid var(--rule);padding-left:18px;
+ display:flex;flex-direction:column;gap:4px}
+#ephwrap .ev .det .dl{font:13px/1.45 system-ui;color:var(--ink);display:block}
+#ephwrap .ev .det .dl u{display:block;text-decoration:none;font:800 10.5px system-ui;
+ letter-spacing:.7px;text-transform:uppercase;color:var(--soft)}
+@media(max-width:760px){
+ #ephwrap .ev{grid-template-columns:auto minmax(0,1fr);gap:6px 9px}
+ #ephwrap .ev .det{grid-column:2;border-left:0;padding-left:0;margin-top:5px;
+  border-top:1px dashed var(--rule);padding-top:6px}
+}
 </style></head><body>
 <header><div class="top"><h1>L'arbre d'Enzo Boiteau</h1>
 <nav><button id="n-arbre" aria-pressed="true">Arbre</button><button id="n-carte" aria-pressed="false">Carte</button><button id="n-eph" aria-pressed="false">Éphéméride</button></nav></div>
@@ -442,5 +456,5 @@ body.plein #hint{display:none}
 <script defer src="monde.js"></script>
 <script src="jspdf.js"></script>
 <script src="svg2pdf.js"></script>
-<script src="app.js?v=1798316012"></script>
+<script src="app.js?v=1798316233"></script>
 </body></html>

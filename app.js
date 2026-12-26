@@ -22,7 +22,7 @@ const nid=()=>'N'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const W=322,H=118,COLW=404,ROW=136,PAD=46,TOP=150;
 let LY={Y:{},G:{},BR:{},cut:{},fr:[],hors:[],maxG:0,h:0,w:0};
 var PROF0=4,OUV={};
-function layout(){
+function layout(){CPL=null;
  const Y={},G={},st=new Set(),cut={};let leaf=0;
  const LIM=(typeof MODE==='undefined'||MODE==='classique'||MODE==='vertical');
  const walk=(id,g)=>{const p=P(id);if(!p||g>19||st.has(id))return null;
@@ -707,6 +707,31 @@ function jm(d){var m=String(d||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{3,4})$/);
  if(!m)return null;var j=+m[1],mo=+m[2];
  if(mo<1||mo>12||j<1||j>31)return null;
  return {j:j,m:mo,a:+m[3]}}
+/* les livres Geneanet donnaient le mariage dans le texte de la fiche :
+   on le recupere la, faute de champ dedie */
+var RX_MAR=[/[Mm]ari[ée]e?\s+le\s+(\d{1,2}\/\d{1,2}\/\d{4})/,
+            /[Mm]ariage\s*:?\s*(?:le\s+)?(\d{1,2}\/\d{1,2}\/\d{4})/];
+function mariageDe(p){if(!p||!p.notes)return null;
+ var t=String(p.notes);
+ for(var i=0;i<RX_MAR.length;i++){var m=t.match(RX_MAR[i]);if(m)return jm(m[1])}
+ return null}
+/* Le conjoint pour une date de mariage donnee. Beaucoup de fiches importees
+   n'ont pas de lien conjoint : on retrouve alors le couple par leurs enfants,
+   sinon le meme mariage serait affiche deux fois. */
+var CPL=null;
+function couples(){if(CPL)return CPL;CPL={};
+ Object.keys(S.p).forEach(function(i){var q=P(i);if(!q)return;
+  var pe=q.pere.id,me=q.mere.id;if(!pe||!me)return;
+  (CPL[pe]=CPL[pe]||{})[me]=1;(CPL[me]=CPL[me]||{})[pe]=1});
+ return CPL}
+function conjointMarie(id,q){var p=P(id);
+ var memeDate=function(x){var o=P(x);if(!o)return false;
+  var r=mariageDe(o);return r&&r.j===q.j&&r.m===q.m&&r.a===q.a};
+ var c=(p.conj||[]).filter(memeDate);
+ if(c[0])return c[0];
+ var cp=couples()[id]||{};
+ for(var k in cp)if(memeDate(k))return k;
+ return null}
 function ephEvts(){
  /* LY.Y = les personnes reellement affichees : c'est ce que commande le
     nombre de generations. LY.ALL contient tous les ancetres atteignables. */
@@ -721,7 +746,14 @@ function ephEvts(){
    var q=jm(p[f[0]].d);if(!q)return;
    if(EPH.mois&&q.m!==EPH.mois)return;
    if(EPH.jour&&q.j!==EPH.jour)return;
-   out.push({id:id,p:p,kind:f[1],j:q.j,m:q.m,a:q.a,lieu:p[f[0]].l||''})})});
+   out.push({id:id,p:p,kind:f[1],j:q.j,m:q.m,a:q.a,lieu:p[f[0]].l||''})});
+  if(EPH.type==='tout'||EPH.type==='mariage'){
+   var mq=mariageDe(p);
+   if(mq&&(!EPH.mois||mq.m===EPH.mois)&&(!EPH.jour||mq.j===EPH.jour)){
+    var cj=conjointMarie(id,mq);
+    if(!(cj&&vus.indexOf(cj)>=0&&String(cj)<String(id)))   /* une seule entree par couple */
+     out.push({id:id,p:p,kind:'mariage',j:mq.j,m:mq.m,a:mq.a,lieu:'',avec:cj})}}
+ });
  out.sort(function(a,b){return a.m-b.m||a.j-b.j||a.a-b.a});
  return out}
 /* annees revolues depuis une date, au jour pres : recalcule a chaque ouverture,
@@ -734,6 +766,12 @@ function estAujourdhui(j,m){var h=new Date();return h.getDate()===j&&h.getMonth(
 /* la phrase sous chaque evenement */
 function ephPhrase(e){
  var p=e.p,n=ansDepuis(e.j,e.m,e.a);
+ if(e.kind==='mariage'){
+  var am=ageA(p,e.j,e.m,e.a),o=P(e.avec),ao=o?ageA(o,e.j,e.m,e.a):null;
+  var q=[];
+  if(am!=null)q.push((FEM(p)?'elle avait ':'il avait ')+am+' ans');
+  if(ao!=null)q.push((FEM(o)?'elle en avait ':'il en avait ')+ao);
+  return 'il y a '+n+(n>1?' ans':' an')+(q.length?' \u00b7 '+q.join(', '):'')}
  if(e.kind==='naissance'){
   var mortAn=parseInt(AN2(p.dec.d),10)||null;
   if(!p.dec.mort&&!mortAn&&n<110)
@@ -743,7 +781,40 @@ function ephPhrase(e){
    (mortAn?' \u00b7 morte'.replace('morte',FEM(p)?'morte':'mort')+' \u00e0 '+
     Math.max(0,mortAn-e.a)+' ans':'');
  }
- return (FEM(p)?'morte il y a ':'mort il y a ')+n+(n>1?' ans':' an')}
+ var ad=ageAuDeces(p);
+ return (FEM(p)?'morte il y a ':'mort il y a ')+n+(n>1?' ans':' an')+
+  (ad!=null?' \u00b7 '+(FEM(p)?'elle avait ':'il avait ')+ad+' ans':'')}
+/* age qu'avait une personne a une date donnee */
+function ageA(p,j,m,a){var b=jm(p.nais.d);
+ var na=b?b.a:(parseInt(AN2(p.nais.d),10)||null);
+ if(!na)return null;
+ var y=a-na;
+ if(b&&(m<b.m||(m===b.m&&j<b.j)))y--;
+ return (y>=0&&y<=110)?y:null}
+/* age au deces : exact si les deux dates sont completes, sinon par les annees */
+function ageAuDeces(p){
+ var a=jm(p.nais.d),b=jm(p.dec.d);
+ if(a&&b){var y=b.a-a.a;if(b.m<a.m||(b.m===a.m&&b.j<a.j))y--;
+  return (y>=0&&y<=120)?y:null}
+ var na=parseInt(AN2(p.nais.d),10),nd=parseInt(AN2(p.dec.d),10);
+ if(na&&nd){var z=nd-na;return (z>=0&&z<=120)?z:null}
+ return null}
+/* ce que l'on sait d'autre sur la personne, pour la colonne de droite */
+function ephDetails(id){
+ var p=P(id),out=[];
+ if(p.metier)out.push(['M\u00e9tier',p.metier]);
+ var pe=P(p.pere.id),me=P(p.mere.id),par=[];
+ if(pe)par.push(NOM(pe));
+ if(me)par.push(NOM(me));
+ if(par.length)out.push([(FEM(p)?'Fille':'Fils')+' de',par.join(' et ')]);
+ var enf=enfantsDe(id).map(function(c){var q=P(c),a=AN2(q.nais.d);
+  return NOM(q)+(a?' ('+a+')':'')});
+ if(enf.length)out.push([enf.length>1?'Enfants':'Enfant',enf.join(', ')]);
+ var l=[p.nais.l,p.dec.l].filter(Boolean);
+ if(l.length===2&&l[0]!==l[1])out.push(['Parcours',l[0]+' \u2192 '+l[1]]);
+ if(p.notes){var t=String(p.notes).replace(/\*\*/g,'').replace(/\s+/g,' ').trim();
+  if(t)out.push(['Note',t.length>220?t.slice(0,220)+'\u2026':t])}
+ return out}
 function ephPanneau(side){
  var box=document.createElement('div');box.className='eph';
  var intro=document.createElement('div');intro.className='intro';
@@ -781,7 +852,7 @@ function ephPanneau(side){
  var tt=document.createElement('p');tt.className='lab';tt.textContent='2. Quels événements ?';
  box.appendChild(tt);
  var bt2=document.createElement('div');bt2.className='typ';
- [['tout','Tout'],['naissance','Naissances'],['deces','Décès']].forEach(function(t){
+ [['tout','Tout'],['naissance','Naissances'],['mariage','Mariages'],['deces','Décès']].forEach(function(t){
   var b=document.createElement('button');b.textContent=t[1];
   b.className=(EPH.type===t[0]?'on':'');
   b.onclick=function(){EPH.type=t[0];majEph()};bt2.appendChild(b)});
@@ -831,7 +902,8 @@ function ephPanneau(side){
  /* la liste */
  var evts=ephEvts();
  var cpt=document.createElement('div');cpt.className='ecpt';
- var quoi=EPH.type==='naissance'?'naissance':EPH.type==='deces'?'d\u00e9c\u00e8s':'\u00e9v\u00e9nement';
+ var quoi=EPH.type==='naissance'?'naissance':EPH.type==='deces'?'d\u00e9c\u00e8s'
+  :EPH.type==='mariage'?'mariage':'\u00e9v\u00e9nement';
  var quand=EPH.jour?(EPH.jour+' '+MOIS[EPH.mois-1]):(EPH.mois?('en '+MOIS[EPH.mois-1]):'dans l\u2019ann\u00e9e');
  cpt.textContent=evts.length
   ? evts.length+' '+quoi+(evts.length>1&&quoi!=='d\u00e9c\u00e8s'?'s':'')+' '+quand
@@ -847,11 +919,16 @@ function ephPanneau(side){
     h.appendChild(bd)}
    box.appendChild(h)}
   var b=document.createElement('button');b.className='ev';
+  var det=ephDetails(e.id);
   b.innerHTML='<span class="dot" style="background:'+coul(e.id)+'"></span>'+
    '<span class="pn"><b>'+E(NOM(e.p))+'</b>'+
-   '<i>'+(e.kind==='naissance'?(FEM(e.p)?'née':'né'):(FEM(e.p)?'morte':'mort'))+
-   ' en '+e.a+(e.lieu?' \u00e0 '+E(e.lieu):'')+'</i>'+
-   '<em>'+E(ephPhrase(e))+'</em></span>';
+   '<i>'+(e.kind==='mariage'
+     ?('mari\u00e9'+(FEM(e.p)?'e':'')+' en '+e.a+(P(e.avec)?' avec '+E(NOM(P(e.avec))):''))
+     :((e.kind==='naissance'?(FEM(e.p)?'née':'né'):(FEM(e.p)?'morte':'mort'))+
+       ' en '+e.a+(e.lieu?' \u00e0 '+E(e.lieu):'')))+'</i>'+
+   '<em>'+E(ephPhrase(e))+'</em></span>'+
+   (det.length?'<span class="det">'+det.map(function(d){
+     return '<span class="dl"><u>'+E(d[0])+'</u>'+E(d[1])+'</span>'}).join('')+'</span>':'');
   b.onclick=function(){onglet('arbre');fiche(e.id)};
   box.appendChild(b)});
  if(!evts.length){var v=document.createElement('p');v.className='onote';
