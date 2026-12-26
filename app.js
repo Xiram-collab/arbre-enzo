@@ -98,10 +98,21 @@ const HD=new Proxy(HD0,{get:function(t,k){
  return t[k]}});
 function svgTxt(expo){
  const o=[];
+ /* chaque titre se pose juste au-dessus de la fiche la plus haute de SA colonne,
+    au lieu de rester tout en haut du dessin : avec beaucoup de generations,
+    l'intitule restait loin des personnes qu'il designe. */
+ const haut={};
+ Object.keys(LY.Y).forEach(function(i){const g=LY.G[i]||0,y=YY(i);
+  if(haut[g]==null||y<haut[g])haut[g]=y});
+ const plafond=expo?128:34;
  for(let g=0;g<=LY.maxG;g++){const cx=PAD+g*COLW+W/2;
-  o.push('<text x="'+cx+'" y="86" class="hd">'+E(HD[g]||('Génération '+g))+'</text>');
-  o.push('<text x="'+cx+'" y="112" class="hd2">GÉNÉRATION '+g+'</text>');
-  o.push('<line x1="'+cx+'" y1="126" x2="'+cx+'" y2="'+(LY.h-30)+'" class="col"/>')}
+  const yt=Math.max(plafond,(haut[g]!=null?haut[g]:TOP)-H/2-46);
+  o.push('<text x="'+cx+'" y="'+yt+'" class="hd">'+E(HD[g]||('Génération '+g))+'</text>');
+  o.push('<text x="'+cx+'" y="'+(yt+24)+'" class="hd2">GÉNÉRATION '+g+'</text>');
+  /* le reperé pointillé est coupé autour du titre pour ne pas le traverser */
+  const a=yt-26,b2=yt+34,bas=LY.h-30;
+  if(a>plafond-6)o.push('<line x1="'+cx+'" y1="'+(plafond-6)+'" x2="'+cx+'" y2="'+a+'" class="col"/>');
+  if(b2<bas)o.push('<line x1="'+cx+'" y1="'+b2+'" x2="'+cx+'" y2="'+bas+'" class="col"/>')}
  Object.keys(LY.Y).forEach(id=>{const p=P(id);if(!p)return;
   const ps=[p.pere.id,p.mere.id].filter(x=>P(x)&&LY.Y[x]!=null);if(!ps.length)return;
   const cx=X(id),cy=YY(id),mid=cx+W/2+(COLW-W)/2,ys=ps.map(x=>YY(x));
