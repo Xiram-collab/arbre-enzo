@@ -441,20 +441,23 @@ if(false){
 
 /* ---------- exports ---------- */
 const CSS='<style>text{font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}'+
-'.gn{text-anchor:middle;fill:#3b3226}.sn{text-anchor:middle;font-weight:800;letter-spacing:.3px}'+
-'.cx{text-anchor:middle;font:700 20px Georgia,"Times New Roman",serif;fill:#6b6257}'+
+'.gn{text-anchor:middle;fill:#3b3226}.sn{text-anchor:middle;font-weight:bold;letter-spacing:.3px}'+
+'.cx{text-anchor:middle;font:bold 20px Georgia,"Times New Roman",serif;fill:#6b6257}'+
 '.dt{text-anchor:middle;fill:#5c5243}.pl{text-anchor:middle;fill:#8a7d68;font-style:italic}'+
-'.hd{text-anchor:middle;font:800 23px Georgia,serif;fill:#3b3226}'+
-'.hd2{text-anchor:middle;font:600 13px system-ui;fill:#9c8f78;letter-spacing:.6px}'+
+'.hd{text-anchor:middle;font:bold 23px Georgia,serif;fill:#3b3226}'+
+'.hd2{text-anchor:middle;font:bold 13px system-ui;fill:#9c8f78;letter-spacing:.6px}'+
 '.col{stroke:#e3d9c6;stroke-width:1.5;stroke-dasharray:3 9}'+
 '.ln{fill:none;stroke-width:2.6;stroke-linecap:round}.ln.adp{stroke-dasharray:9 7}'+
-'.ln.sb{stroke-width:2;stroke-dasharray:5 6}.lien{font:600 12px system-ui;fill:#8a7d68}'+
-'.sibl{text-anchor:middle;font:700 13px system-ui;letter-spacing:1.5px}'+
-'.ttl{font:800 40px Georgia,serif;fill:#241d14}.sub{font:400 18px system-ui;fill:#6f6454}</style>';
+'.ln.sb{stroke-width:2;stroke-dasharray:5 6}.lien{font:bold 12px system-ui;fill:#8a7d68}'+
+'.sibl{text-anchor:middle;font:bold 13px system-ui;letter-spacing:1.5px}'+
+'.ttl{font:bold 40px Georgia,serif;fill:#241d14}.sub{font:400 18px system-ui;fill:#6f6454}</style>';
+/* elision devant une voyelle : Arbre d'Enzo, Arbre de Mireille */
+function titreArbre(){var n=NOM(P(S.racine)||norm({}));
+ return 'Arbre '+(/^[aeiouyàâäéèêëîïôöùûü]/i.test(n.trim())?"d\u2019":'de ')+n}
 function svgExport(){layout();const _body=(MODE==='eventail'||MODE==='vertical')?svgTxt0():svgTxt(true);const h=LY.h+70;
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+LY.w+' '+h+'" width="'+LY.w+'" height="'+h+'">'+CSS+
  '<rect width="'+LY.w+'" height="'+h+'" fill="#f6f1e7"/>'+
- '<text x="46" y="52" class="ttl">Arbre de '+E(NOM(P(S.racine)||norm({})))+'</text>'+
+ '<text x="46" y="52" class="ttl">'+E(titreArbre())+'</text>'+
  '<text x="46" y="80" class="sub">'+Object.keys(LY.Y||{}).length+' personnes · '+(LY.maxG+1)+(LY.maxG?' générations':' génération')+'</text>'+
  '<g transform="translate(0,70)">'+_body+'</g></svg>'}
 function gedDate(v){ /* JJ/MM/AAAA, AAAA, av/ap/vers AAAA -> date GEDCOM valide */
@@ -1253,13 +1256,34 @@ function nomFichier(ext){
  var opr=B('ov-pr');if(opr)opr.onclick=function(){window.print()};
 })();
 
-/* ---------- PDF : une page a la taille exacte du dessin ---------- */
+/* ---------- PDF vectoriel : le texte reste du texte, net a toute echelle ---------- */
 function svgEnPdf(nom){
  if(typeof window.jspdf==='undefined'){etat('PDF indisponible','err');return}
  var src=svgExport();
  var m=src.match(/<svg[^>]*width="(\d+)"[^>]*height="(\d+)"/);
  var w=m?+m[1]:1600,h=m?+m[2]:1000;
- var ech=Math.min(3,Math.max(1.5,2400/Math.max(w,h)));   /* ~150 ppp a l'impression */
+ /* 1 unite du dessin = 1 px CSS ; 1 pt = 1/72 pouce, 1 px = 1/96 pouce */
+ var pw=w*72/96,ph=h*72/96;
+ var pdf=new window.jspdf.jsPDF({orientation:pw>ph?'landscape':'portrait',
+  unit:'pt',format:[pw,ph],compress:true});
+ /* le convertisseur lit un vrai noeud SVG : on le pose hors champ le temps du rendu */
+ var box=document.createElement('div');
+ box.style.cssText='position:fixed;left:-99999px;top:0;width:'+w+'px;height:'+h+'px';
+ box.innerHTML=src;document.body.appendChild(box);
+ var el=box.querySelector('svg');
+ var fini=function(){try{box.remove()}catch(e){}};
+ etat('Pr\u00e9paration du PDF\u2026','w');
+ if(typeof window.svg2pdf==='function'||(window.svg2pdf&&window.svg2pdf.svg2pdf)){
+  var conv=(typeof window.svg2pdf==='function')?window.svg2pdf:window.svg2pdf.svg2pdf;
+  Promise.resolve(conv(el,pdf,{x:0,y:0,width:pw,height:ph}))
+   .then(function(){pdf.save(nom);etat('PDF t\u00e9l\u00e9charg\u00e9 \u2713','ok');fini()})
+   .catch(function(){fini();pdfImage(nom,src,w,h)});
+ }else{fini();pdfImage(nom,src,w,h)}
+}
+/* repli : si la conversion vectorielle echoue, une image tres haute definition */
+function pdfImage(nom,src,w,h){
+ var ech=Math.min(4,16000/w,16000/h,Math.sqrt(60e6/(w*h)));   /* bornes des toiles des navigateurs */
+ ech=Math.max(1,ech);
  var img=new Image();
  img.onload=function(){
   var c=document.createElement('canvas');
@@ -1268,13 +1292,11 @@ function svgEnPdf(nom){
   g.fillStyle='#faf6ec';g.fillRect(0,0,c.width,c.height);
   g.drawImage(img,0,0,c.width,c.height);
   try{
-   /* 1 point PDF = 1/72 pouce ; on vise 150 ppp, d'ou le facteur 72/150 */
-   var pw=w*72/150,ph=h*72/150;
+   var pw=w*72/96,ph=h*72/96;
    var pdf=new window.jspdf.jsPDF({orientation:pw>ph?'landscape':'portrait',
     unit:'pt',format:[pw,ph],compress:true});
-   pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,pw,ph);
-   pdf.save(nom);
-   etat('PDF t\u00e9l\u00e9charg\u00e9 \u2713','ok');
+   pdf.addImage(c.toDataURL('image/png'),'PNG',0,0,pw,ph);  /* PNG : pas d'artefacts sur le texte */
+   pdf.save(nom);etat('PDF t\u00e9l\u00e9charg\u00e9 \u2713','ok');
   }catch(e){etat('PDF impossible \u00e0 produire','err')}
  };
  img.onerror=function(){etat('PDF impossible \u00e0 produire','err')};
