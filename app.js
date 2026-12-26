@@ -651,6 +651,9 @@ function zoomContinu(){if(!map)return;
   if(cible==null)return;
   var c=cible;cible=null;
   if(Math.abs(c-map.getZoom())<.004)return;
+  /* Leaflet abandonne en silence toute demande de zoom recue pendant qu'il anime :
+     deux crans rapproches n'en faisaient qu'un. On solde l'animation en cours. */
+  fini();
   /* Avec animation, Leaflet garde les tuiles actuelles et les met a l'echelle
      pendant la transition. Sans animation il les jette aussitot : on voyait
      le fond nu pendant un dixieme de seconde. */
