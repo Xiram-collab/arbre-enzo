@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+<meta name="robots" content="noindex,noarchive">
+<meta name="description" content="Arbre généalogique de la famille Boiteau — 1 053 personnes, 13 générations.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>L'arbre d'Enzo Boiteau</title>
+<link rel="stylesheet" href="leaflet.css">
+<style>
+:root{--pap:#f6f1e7;--ink:#241d14;--soft:#6f6454;--rule:#ded3bf}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--pap);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+h1{font:800 clamp(18px,4.4vw,26px)/1.1 "Iowan Old Style","Palatino Linotype",Georgia,serif;margin:0}
+header{padding:max(9px,env(safe-area-inset-top)) 15px 9px;border-bottom:1px solid var(--rule);flex:0 0 auto}
+.top{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+nav{display:flex;gap:0;margin-left:auto;background:#e7dfcc;border:2px solid var(--ink);
+ border-radius:999px;padding:3px}
+nav button{border:0;background:none;border-radius:999px;padding:10px 26px;font:800 16.5px/1 system-ui;
+ color:var(--ink);opacity:.62;transition:opacity .12s}
+nav button:hover{opacity:.9}
+button{font:700 15px/1 system-ui;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:9px 15px;cursor:pointer}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--pap);opacity:1;
+ box-shadow:0 1px 4px #0003}
+#sub{color:var(--soft);font-size:13px;margin:6px 0 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#etat{font-weight:700}#etat.ok{color:#047857}#etat.w{color:#a16207}#etat.err{color:#b91c1c}
+main{flex:1;min-height:0;position:relative}
+section{position:absolute;inset:0;display:none;flex-direction:column}
+section.on{display:flex}
+#vp{flex:1;min-height:0;overflow:hidden;position:relative;touch-action:none;cursor:grab;
+ user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;-webkit-touch-callout:none;background:
+ linear-gradient(#ece3d2 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,#ece3d2 1px,transparent 1px) 0 0/34px 100%,var(--pap)}
+#vp.drag{cursor:grabbing}
+#stage{position:absolute;transform-origin:0 0}
+#stage.mv{will-change:transform}
+#stage svg{display:block;user-select:none;-webkit-user-select:none}
+#vp text,#vp .c{user-select:none;-webkit-user-select:none}
+#vp ::selection{background:transparent}
+.c{cursor:pointer}.c,.ln{transition:opacity .18s}
+#stage[data-only] .c,#stage[data-only] .ln{opacity:.09}
+#stage[data-only] .bs{opacity:1}
+#stage[data-only="b0"] .b0,#stage[data-only="b1"] .b1,#stage[data-only="b2"] .b2,#stage[data-only="b3"] .b3,#stage[data-only="b4"] .b4,#stage[data-only="b5"] .b5,#stage[data-only="b6"] .b6,#stage[data-only="b7"] .b7{opacity:1}
+.gn{text-anchor:middle;fill:#3b3226}
+.sn{text-anchor:middle;font-weight:800;letter-spacing:.3px}
+.cx{text-anchor:middle;font:700 20px Georgia,"Times New Roman",serif;fill:#6b6257}
+.dt{text-anchor:middle;fill:#5c5243}
+.pl{text-anchor:middle;fill:#8a7d68;font-style:italic}
+.hd{text-anchor:middle;font:800 23px "Iowan Old Style",Georgia,serif;fill:#3b3226}
+.hd2{text-anchor:middle;font:600 13px system-ui;fill:#9c8f78;letter-spacing:.6px}
+.col{stroke:#e3d9c6;stroke-width:1.5;stroke-dasharray:3 9}
+.ln{fill:none;stroke-width:2.6;stroke-linecap:round}.ln.adp{stroke-dasharray:9 7}
+.ln.sb{stroke-width:2;stroke-dasharray:5 6}
+.lien{font:600 12px system-ui;fill:#8a7d68}
+.sibl{text-anchor:middle;font:700 13px system-ui;letter-spacing:1.5px}
+#prof b.pz{font:700 13px system-ui;color:var(--soft);align-self:center;white-space:nowrap}
+#prof #genv{color:var(--ink);min-width:48px;text-align:center}
+#gen{width:116px;accent-color:var(--ink);align-self:center}
+#prof button{padding:5px 10px;font:700 13.5px system-ui}
+.cut{cursor:pointer}.cut:hover rect{fill:#fdf6e6}
+#cv{position:absolute;inset:0;display:none;touch-action:none;cursor:grab}
+#vp.cone #cv{display:block}#vp.cone #stage{display:none}#vp.cone{cursor:default}
+#tbar b{font:700 13.5px system-ui;min-width:230px}
+#an{flex:1;min-width:150px;accent-color:var(--ink);height:26px}
+@media(max-width:760px){#tbar b{min-width:0;width:100%}#an{min-width:120px}}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px;flex:0 0 auto}
+#hors{font-size:13px;color:var(--soft);padding:0 13px 6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.lnk{border:0;background:none;padding:2px 4px;font:600 13px system-ui;color:#1d4ed8;text-decoration:underline;cursor:pointer}
+/* fiche */
+#dz{position:absolute;z-index:600;top:0;right:0;bottom:0;width:380px;background:var(--pap);border-left:1px solid var(--rule);
+ transform:translateX(102%);transition:transform .22s;overflow:auto;box-shadow:-10px 0 30px #0001;padding:12px 15px 30px}
+#dz.on{transform:none}
+.fh{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px}
+.fh div{flex:1;display:flex;flex-direction:column;gap:5px}
+.fh button{border:0;background:none;font-size:20px;padding:2px 6px}
+#fc label,#fc fieldset{display:block;margin:0 0 9px;font:600 13px system-ui;color:var(--soft)}
+#fc fieldset{border:1px solid var(--rule);border-radius:12px;padding:9px 11px 4px;background:#fffdf8}
+#fc legend{font:800 12px system-ui;text-transform:uppercase;letter-spacing:.7px;color:var(--soft);padding:0 5px}
+#fc input,#fc select,#fc textarea{display:block;width:100%;margin-top:3px;font:400 15px system-ui;color:var(--ink);
+ border:1.5px solid var(--rule);border-radius:9px;padding:8px 9px;background:#fff}
+#fc input.big{font:700 18px system-ui;margin:0}
+#fc input.maj{text-transform:uppercase;font-weight:800}
+#fc input:focus,#fc select:focus,#fc textarea:focus{outline:2px solid #a16207;border-color:#a16207}
+#fc label.ck{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)}
+#fc label.ck input{width:auto;margin:0}
+#fc .row{display:flex;align-items:center;gap:4px}
+#fc .x{border:0;background:none;color:#b91c1c;padding:2px 6px;font-size:14px}
+#fc .add{font:700 13px system-ui;padding:6px 10px;margin:0 0 9px;border-width:1.5px}
+.fbas{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.fbas .sup{border-color:#b91c1c;color:#b91c1c}
+#fc i{color:var(--soft)}
+/* carte */
+#mapwrap{flex:1;min-height:0;display:flex}
+#side{width:312px;flex:0 0 auto;overflow:auto;border-right:1px solid var(--rule);padding:10px 12px 20px}
+#side h3{font:800 13px system-ui;text-transform:uppercase;letter-spacing:.8px;color:var(--soft);margin:14px 0 6px}
+#side button{display:flex;align-items:center;width:100%;text-align:left;border:0;background:none;font:inherit;padding:6px 8px;border-radius:9px}
+#side button:hover{background:#ece3d2}
+#side b{font-weight:700}#side i{font-style:normal;color:var(--soft);font-size:13px;margin-left:4px}
+#side .nl{font-size:13px;color:var(--soft);margin:0 8px}
+#map{flex:1;min-height:0;background:#dfe7e3;position:relative}
+#burger{display:none;position:absolute;z-index:450;left:12px;bottom:14px;box-shadow:0 3px 12px #0003}
+#side .tete{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+#side .tete button{width:auto;border:2px solid var(--ink);border-radius:999px;padding:7px 13px;font:700 13.5px system-ui}
+.mlg{border:1px solid var(--rule);border-radius:12px;padding:8px 10px;background:#fffdf8;margin-bottom:12px}
+.mlg h4{margin:0 0 6px;font:800 11.5px system-ui;text-transform:uppercase;letter-spacing:.8px;color:var(--soft)}
+.mlg div{display:flex;align-items:center;font-size:13.5px;padding:2px 0}
+#side h3.dep{cursor:pointer;display:flex;align-items:center;gap:5px}
+#side h3.dep:hover{color:var(--ink)}
+.leaflet-popup-content{font:14px/1.5 system-ui;margin:12px 14px}
+.leaflet-popup-content h4{margin:0 0 2px;font:800 16px Georgia,serif}
+.leaflet-popup-content .pd{color:#6f6454;font-size:13px;margin-bottom:7px}
+.leaflet-popup-content ul{padding:0;margin:0}.leaflet-popup-content li{margin:3px 0;list-style:none}
+#warn{display:none;position:absolute;z-index:500;left:62px;right:10px;top:10px;background:#7f1d1d;color:#fff;padding:9px 13px;border-radius:12px;font-size:13.5px}
+body.plein header,body.plein .bar,body.plein #hors{display:none}
+.mini{font:700 12.5px system-ui;padding:3px 10px;border-width:1.5px}
+.vl{font-weight:700;color:var(--soft)}
+#vue{max-width:min(46vw,290px);border:1.5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}
+#ov{position:absolute;inset:0;z-index:700;background:#241d14e6;display:none;flex-direction:column;padding:10px}
+#ov.on{display:flex}
+#ovbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#f6f1e7;padding:4px 6px 10px;font-size:14px}
+#ovbar b{font:800 16px Georgia,serif}#ovbar span{opacity:.75;font-size:13px}
+#ovbar button{margin-left:0}#ovbar button:last-child{margin-left:auto}
+#ovc{flex:1;min-height:0;overflow:auto;background:#f6f1e7;border-radius:14px}
+@media(max-width:760px){#side{display:none}#burger{display:block}#side.show{display:block;position:absolute;z-index:450;inset:0 auto 0 0;background:var(--pap);width:85%}
+ #dz{width:100%;top:auto;height:80%;transform:translateY(102%);border-left:0;border-top:2px solid var(--rule);border-radius:18px 18px 0 0}
+ #dz.on{transform:none}.ctl{margin-left:0;width:100%}.ctl button{flex:1;padding:8px 6px}}
+
+.ong{display:flex;gap:6px;margin:10px 0 8px}
+.ong .tb{flex:1;padding:7px 10px;border:1px solid #ddd3bf;background:#fff;border-radius:9px;
+ font:600 13.5px/1 inherit;color:#6f6454;cursor:pointer}
+.ong .tb.on{background:#3c3528;border-color:#3c3528;color:#fff}
+.onote{color:#6f6454;font-size:12.5px;line-height:1.45;margin:2px 0 12px}
+.org{margin:0 0 9px}
+.orgt{display:flex;align-items:baseline;gap:6px;font-size:14px}
+.orgt i{margin-left:auto;font-style:normal;font-variant-numeric:tabular-nums;color:#6f6454;font-weight:600}
+.orgb{height:7px;background:#ece5d6;border-radius:5px;overflow:hidden;margin-top:4px}
+.orgb span{display:block;height:100%;background:#8a7a5e;border-radius:5px}
+
+/* ---- barre d'outils repensée ---- */
+.bar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:9px 13px max(9px,env(safe-area-inset-bottom));border-top:1px solid var(--rule);background:var(--pap)}
+.grp{display:flex;align-items:center;gap:7px}
+.grp>.lab{font:800 11px system-ui;letter-spacing:.9px;text-transform:uppercase;color:var(--soft);white-space:nowrap}
+.grp.push{margin-left:auto}
+.seg{display:inline-flex;background:#ece5d6;border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:none;border-radius:999px;padding:6px 13px;font:700 13.5px system-ui;color:#6b6152;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--pap)}
+.seg button:hover:not([aria-pressed=true]){background:#e0d7c4}
+#prof{display:flex;align-items:center;gap:6px}
+#prof input[type=range]{width:120px}
+#prof button{border:1px solid var(--rule);background:#fff;border-radius:8px;width:30px;height:30px;font:800 16px system-ui;line-height:1;cursor:pointer;color:var(--ink)}
+#prof button#gen-tout{width:auto;padding:0 11px;font:700 13px system-ui}
+#prof .pz{font:700 13.5px system-ui;min-width:18px;text-align:center}
+#prof .pz#genn{color:var(--soft);font-weight:600;font-size:12.5px;min-width:0;white-space:nowrap}
+.gh{border:1px solid var(--rule);background:#fff;border-radius:9px;padding:7px 13px;font:700 13.5px system-ui;cursor:pointer;color:var(--ink)}
+.gh:hover{background:#f3eee2}
+.pop{position:relative}
+.pop .menu{display:none;position:absolute;right:0;bottom:calc(100% + 7px);background:#fff;border:1px solid var(--rule);border-radius:12px;box-shadow:0 10px 30px #0002;padding:7px;min-width:210px;z-index:600}
+.pop.on .menu{display:block}
+.pop .menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;font:600 13.5px system-ui;cursor:pointer;color:var(--ink)}
+.pop .menu button:hover{background:#f1ebdd}
+.pop .menu .sep{height:1px;background:var(--rule);margin:5px 2px}
+.pop .menu .lg{display:block;max-height:260px;overflow:auto}
+.pop .menu .lg button{display:flex;align-items:center;gap:8px}
+.lg button[aria-pressed=true]{background:#f1ebdd}
+/* ---- commandes flottantes sur la vue ---- */
+#zc{position:absolute;left:12px;top:12px;z-index:420;display:flex;flex-direction:column;gap:7px}
+#zc button{width:44px;height:44px;border:2px solid var(--ink);background:#fff;border-radius:12px;
+ cursor:pointer;color:var(--ink);box-shadow:0 2px 10px #00000026;touch-action:manipulation;
+ display:flex;align-items:center;justify-content:center;padding:0;line-height:0}
+#zc button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.4;
+ stroke-linecap:round;stroke-linejoin:round;display:block}
+#zc button:hover{background:var(--ink);color:var(--pap)}
+#zc button:active{transform:translateY(1px)}
+#hint{position:absolute;left:12px;bottom:12px;z-index:420;max-width:min(60%,440px);
+ background:#fffffff0;border:1px solid var(--rule);border-radius:11px;padding:8px 12px;
+ font:500 12.5px/1.45 system-ui;color:#5c5243;box-shadow:0 2px 10px #0001}
+#hint b{font-weight:800;color:var(--ink)}
+#hint .x{float:right;margin:-2px -4px 0 8px;border:0;background:none;font:700 15px system-ui;color:var(--soft);cursor:pointer}
+body.plein #hint{display:none}
+
+/* ---- carte : marqueurs, infobulles, panneau ---- */
+.leaflet-tooltip.tt{background:#fffffff2;border:1px solid var(--rule);border-radius:9px;
+ box-shadow:0 3px 12px #0002;font:600 12.5px system-ui;color:var(--ink);padding:5px 9px}
+.leaflet-popup-content h4{font:800 15.5px system-ui;margin:0 0 2px}
+.leaflet-popup-content .pd{font:600 12.5px system-ui;color:var(--soft);margin-bottom:8px}
+.leaflet-popup-content ul{list-style:none;margin:0;padding:0;max-height:230px;overflow:auto}
+.leaflet-popup-content li{display:flex;gap:7px;align-items:flex-start;padding:4px 0;border-top:1px solid #efe8da}
+.leaflet-popup-content li:first-child{border-top:0}
+.leaflet-popup-content .pn{display:flex;flex-direction:column;line-height:1.3}
+.leaflet-popup-content .pn i{font-style:normal;color:var(--soft);font-size:12px}
+.leaflet-popup-content .dot{margin-top:4px;flex:0 0 auto}
+#side .mlg{background:#f6f1e6;border:1px solid var(--rule);border-radius:12px;padding:10px 12px;margin-bottom:4px}
+#side .mlg h4{font:800 11px system-ui;letter-spacing:.9px;text-transform:uppercase;color:var(--soft);margin:0 0 7px}
+#side .mlg div{display:flex;align-items:center;gap:7px;font:600 13px system-ui;padding:1.5px 0}
+#sq,#pq{width:100%;box-sizing:border-box;border:1px solid var(--rule);border-radius:9px;
+ padding:8px 11px;font:500 13.5px system-ui;margin:2px 0 8px;background:#fff}
+#sq:focus,#pq:focus{outline:2px solid #b9ab8e;outline-offset:1px}
+#mhint{position:absolute;z-index:450;left:12px;bottom:14px;max-width:min(62%,430px);
+ background:#fffffff0;border:1px solid var(--rule);border-radius:11px;padding:8px 12px;
+ font:500 12.5px/1.45 system-ui;color:#5c5243;box-shadow:0 2px 10px #0001}
+#mhint b{font-weight:800;color:var(--ink)}
+#mhint .x{float:right;margin:-2px -4px 0 8px;border:0;background:none;font:700 15px system-ui;color:var(--soft);cursor:pointer}
+
+#side .ong{display:flex;gap:6px;margin:12px 0 8px;background:#ece5d6;border-radius:999px;padding:3px}
+#side .ong .tb{flex:1;width:auto;justify-content:center;border:0;background:none;border-radius:999px;
+ padding:7px 10px;font:700 13.5px system-ui;color:#6b6152;cursor:pointer;text-align:center}
+#side .ong .tb.on{background:var(--ink);color:var(--pap)}
+#side .ong .tb:hover:not(.on){background:#e0d7c4}
+#side .org{margin:0 0 10px}
+#side .onote{color:var(--soft);font-size:12.5px;line-height:1.45;margin:2px 0 12px}
+
+/* ---- repères de villes sur la carte ---- */
+.vrep{pointer-events:none!important;white-space:nowrap}
+.vrep i{display:block;position:absolute;left:-2.5px;top:-2.5px;width:5px;height:5px;
+ border-radius:50%;background:#7a6a4f;box-shadow:0 0 0 1.5px #fdfaf2cc}
+.vrep b{position:absolute;left:8px;top:-10px;
+ font:600 12px/1 'Iowan Old Style','Palatino Linotype','Book Antiqua',Palatino,Georgia,serif;
+ color:#6b5a3e;letter-spacing:.85px;font-variant:small-caps;
+ text-shadow:0 0 3px #f7f1e4,0 0 3px #f7f1e4,0 0 6px #f7f1e4,0 1px 0 #fff8}
+/* ---- légende de la carte : par couples ---- */
+#side .mlg .cp{display:flex;align-items:center;gap:6px;padding:0;margin:0 0 5px}
+#side .mlg .cp button{flex:1;display:flex;align-items:center;gap:5px;width:auto;
+ border:1.5px solid var(--rule);background:#fff;border-radius:9px;padding:6px 7px;
+ font:700 12px system-ui;color:var(--ink);cursor:pointer;text-align:left;min-width:0}
+#side .mlg .cp button .dot{flex:0 0 auto}
+#side .mlg .cp button span.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#side .mlg .cp button[aria-pressed=true]{color:#fff}
+#side .mlg .cp .amp{color:var(--soft);font:700 11px system-ui;flex:0 0 auto}
+#side .mlg .act{display:flex;gap:6px;margin-top:8px}
+#side .mlg .act button{width:auto;flex:1;justify-content:center;border:1px solid var(--rule);
+ background:#fff;border-radius:9px;padding:6px 8px;font:700 12.5px system-ui;cursor:pointer;color:var(--ink)}
+#side .mlg .act button:hover{background:#f3eee2}
+
+/* ---- centrer sur quelqu'un ---- */
+.pop .menu.wide{width:300px;padding:8px}
+#cq{width:100%;box-sizing:border-box;border:1.5px solid var(--rule);border-radius:9px;
+ padding:8px 10px;font:600 13.5px system-ui;color:var(--ink);background:#fff;outline:none}
+#cq:focus{border-color:var(--ink)}
+#cres{max-height:290px;overflow:auto;margin-top:6px}
+#cres .r{display:block;width:100%;text-align:left;border:0;background:none;cursor:pointer;
+ border-radius:8px;padding:6px 8px;font:13px system-ui;color:var(--ink);line-height:1.3}
+#cres .r:hover,#cres .r.sel{background:#f0ead9}
+#cres .r b{font-weight:700}
+#cres .r i{font-style:normal;color:var(--soft);font-size:12px}
+#cres .nope{color:var(--soft);font:13px system-ui;padding:8px}
+
+#fiche .note{display:block;color:var(--soft);font:13px/1.45 system-ui;font-style:normal;padding:2px 0 4px}
+
+/* ---- chercher un ancetre sur la carte ---- */
+#side #pq{margin:0 0 6px}
+#pres{margin:6px 0 2px}
+#pres .r{display:flex;align-items:flex-start;gap:7px;width:100%;text-align:left;border:0;
+ background:none;cursor:pointer;border-radius:8px;padding:6px 7px;color:var(--ink)}
+#pres .r:hover{background:#f0ead9}
+#pres .r.sans{cursor:default;opacity:.55}
+#pres .r.sans:hover{background:none}
+#pres .r .dot{margin-top:4px;flex:0 0 auto}
+#pres .pn{display:flex;flex-direction:column;min-width:0}
+#pres .pn b{font:700 12.5px system-ui;line-height:1.25}
+#pres .pn i{font:11.5px system-ui;font-style:normal;color:var(--soft);line-height:1.3}
+#pres .nope{color:var(--soft);font:12.5px system-ui;padding:6px 7px}
+
+/* ---------- telephone ---------- */
+@media(max-width:760px){
+ .bar{gap:7px;padding:7px 9px}
+ .bar .lab{display:none}
+ .grp{gap:6px}
+ #gen{display:none}                     /* le curseur : - 5 + Tout suffisent */
+ .seg button{padding:7px 13px;font-size:13px}
+ nav button{padding:8px 20px;font-size:15px}
+ #zc{left:8px;top:8px;gap:5px}
+ #zc button{width:38px;height:38px}
+ #zc button svg{width:18px;height:18px}
+ /* les bulles d'aide ne doivent recouvrir aucune commande */
+ #hint,#mhint{max-width:calc(100% - 68px);font-size:12.5px;padding:9px 11px;line-height:1.4}
+ #hint{left:56px;bottom:10px}
+ #side.show ~ #map #mhint,#side.show ~ #map #burger{display:none}
+ /* la commande de zoom de la carte passe a droite, le panneau occupe la gauche */
+ .leaflet-top.leaflet-left{left:auto;right:0}
+ .pop .menu{width:min(86vw,320px)}
+ .pop .menu.wide{width:min(86vw,320px)}
+}
+
+/* ---- repli : afficher le fichier a copier ---- */
+#ovt{position:fixed;inset:0;z-index:900;background:#1a1712b0;display:none;
+ align-items:center;justify-content:center;padding:18px}
+#ovt.on{display:flex}
+#ovt .bx{background:var(--pap);border:2px solid var(--ink);border-radius:16px;
+ width:min(680px,100%);max-height:88vh;display:flex;flex-direction:column;padding:14px 16px 16px;
+ box-shadow:0 18px 50px #0005}
+#ovt .hd{display:flex;align-items:center;gap:10px}
+#ovt .hd b{font:700 16px system-ui;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#ovt .hd button{border:0;background:none;font-size:18px;cursor:pointer;color:var(--ink);padding:4px 6px}
+#ovt p{margin:6px 0 10px;color:var(--soft);font:13.5px/1.5 system-ui}
+#ovt textarea{flex:1;min-height:200px;width:100%;box-sizing:border-box;resize:none;
+ border:1.5px solid var(--rule);border-radius:10px;padding:10px;background:#fff;
+ font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+#ovt .cp{margin-top:10px;align-self:flex-start;border:2px solid var(--ink);background:var(--ink);
+ color:var(--pap);border-radius:999px;padding:9px 18px;font:700 14px system-ui;cursor:pointer}
+
+/* ---- impression : seul l'apercu part sur le papier ---- */
+@media print{
+ body>*{display:none!important}
+ #ov{display:block!important;position:static!important;background:#fff!important;padding:0!important}
+ #ovbar{display:none!important}
+ #ovc{display:block!important;width:100%}
+ #ovc svg{width:100%!important;height:auto!important}
+ @page{size:A3 landscape;margin:10mm}
+}
+</style></head><body>
+<header><div class="top"><h1>L'arbre d'Enzo Boiteau</h1>
+<nav><button id="n-arbre" aria-pressed="true">Arbre</button><button id="n-carte" aria-pressed="false">Carte</button></nav></div>
+<p id="sub"><span id="cpt"></span><label for="vue" class="vl">Arbre de</label><select id="vue" class="mini"></select><button id="racine" class="mini" style="display:none"></button><span id="etat"></span></p></header>
+<main>
+ <section id="s-arbre" class="on">
+  <div id="vp"><div id="stage"></div>
+   <div id="zc"><button id="plus" title="Zoomer" aria-label="Zoomer"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="moins" title="Dézoomer" aria-label="Dézoomer"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="tout" title="Tout voir" aria-label="Tout voir"><svg viewBox="0 0 24 24"><path d="M4 15v5h5M20 9V4h-5M9 15l-5 5M15 9l5-5"/></svg></button><button id="plein" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M3 8V3h5M21 8V3h-5M3 16v5h5M21 16v5h-5"/></svg></button></div>
+   <div id="hint"></div></div>
+  <div id="hors" style="display:none"></div>
+  <div class="bar">
+   <div class="grp"><span class="lab">Vue</span><div class="seg" id="modes"></div></div>
+   <div class="grp"><span class="lab">Générations</span><div id="prof"><button id="gen-moins" aria-label="Moins de générations">–</button><input type="range" id="gen" min="2" max="15" step="1" value="5" aria-label="Nombre de générations"><b class="pz" id="genv">5</b><button id="gen-plus" aria-label="Plus de générations">+</button><button id="gen-tout">Tout</button><b class="pz" id="genn"></b></div></div>
+   <div class="grp push">
+    <div class="pop" id="pop-ct"><button class="gh" id="ctt">⌖ Centrer sur…</button><div class="menu wide"><input id="cq" type="search" placeholder="Tape un nom…" autocomplete="off"><div class="res" id="cres"></div></div></div>
+    <div class="pop" id="pop-lg"><button class="gh" id="lgt">Familles ▾</button><div class="menu"><div class="lg" id="lg"></div></div></div>
+    <div class="pop" id="pop-ex"><button class="gh" id="ext">Partager ▾</button><div class="menu"><button id="dl-png">Image de l’arbre (PNG)</button><button id="dl-svg">Image de l’arbre (SVG)</button><button id="dl-ged">Fichier GEDCOM</button></div></div>
+   </div>
+  </div>
+ </section>
+ <section id="s-carte">
+  <div id="mapwrap"><div id="side"></div><div id="map"><div id="warn"></div><div id="mhint"></div><button id="burger">Lieux</button></div></div>
+  <div class="bar" id="tbar"><b id="anlab">Toutes les époques</b><input type="range" id="an" step="1" aria-label="Année"><div class="ctl"><button id="an-play">▶ Animer</button><button id="an-tout">Tout</button></div></div>
+ </section>
+ <aside id="dz"><div id="fc"></div><button id="fermer" style="display:none"></button></aside>
+<div id="ovt"><div class="bx"><div class="hd"><b id="ovt-n"></b><button id="ovt-x" title="Fermer">✕</button></div>
+ <p id="ovt-d"></p><textarea id="ovt-t" readonly spellcheck="false"></textarea>
+ <button id="ovt-c" class="cp">Tout copier</button></div></div>
+<div id="ov"><div id="ovbar"><b>Image de l'arbre</b><span id="ov-q"></span>
+  <button id="ov-png">Télécharger en PNG</button><button id="ov-dl">Fichier vectoriel (SVG)</button><button id="ov-pr">Imprimer</button><button id="ov-x">Fermer</button></div><div id="ovc"></div></div>
+</main>
+<script src="leaflet.js"></script>
+<script src="dep.js"></script>
+<script src="villes.js"></script>
+<script src="euro.js"></script>
+<script src="data.js"></script>
+<script src="base.js"></script>
+<script src="communes.js"></script>
+<script defer src="monde.js"></script>
+<script src="app.js"></script>
+</body></html>

@@ -1,0 +1,26 @@
+Site d'arbre généalogique — fichiers statiques, aucun serveur nécessaire.
+
+POUR LE METTRE EN LIGNE (le plus simple, sans compte à créer) :
+  1. Va sur  https://app.netlify.com/drop
+  2. Glisse CE DOSSIER ENTIER sur la page.
+  3. Tu obtiens une adresse publique en quelques secondes. Partage-la.
+
+AVEC VERCEL :
+  Dépose le dossier sur https://vercel.com/new  (ou pousse-le sur GitHub puis
+  branche Vercel sur le dépôt).
+
+POUR LE TESTER CHEZ TOI :
+  Ouvre simplement index.html dans ton navigateur.
+  (La carte a besoin d'internet pour le fond de plan ; l'arbre marche hors ligne.)
+
+CE QUE LES VISITEURS PEUVENT FAIRE :
+  - parcourir l'arbre, cliquer une fiche pour tout voir sur la personne
+  - centrer l'arbre sur n'importe qui (bouton « Centrer sur… »)
+  - choisir le nombre de générations
+  - télécharger l'arbre affiché en PNG, en SVG, ou l'imprimer
+  - explorer la carte des lieux et les origines
+
+CE QU'ILS NE PEUVENT PAS FAIRE :
+  - modifier quoi que ce soit. Tous les champs sont en lecture seule et les
+    boutons de création ont été retirés. Les modifications se font côté Claude,
+    puis le site est régénéré.
