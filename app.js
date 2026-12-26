@@ -651,16 +651,17 @@ function zoomContinu(){if(!map)return;
   if(cible==null)return;
   var c=cible;cible=null;
   if(Math.abs(c-map.getZoom())<.004)return;
-  /* suivi direct, sans animation : la carte colle a la molette.
-     keepBuffer et updateWhenZooming evitent que le fond blanchisse. */
-  map.setZoomAround(pt,c,{animate:false});
+  /* Avec animation, Leaflet garde les tuiles actuelles et les met a l'echelle
+     pendant la transition. Sans animation il les jette aussitot : on voyait
+     le fond nu pendant un dixieme de seconde. */
+  map.setZoomAround(pt,c,{animate:true,duration:.12});
  }
  map.getContainer().addEventListener('wheel',function(e){
   e.preventDefault();
   var d=e.deltaY;
   if(e.deltaMode===1)d*=16; else if(e.deltaMode===2)d*=400;   /* lignes ou pages */
-  var pas=-d*(e.ctrlKey?.018:.009);                           /* pincement du pave tactile */
-  pas=Math.max(-2,Math.min(2,pas));
+  var pas=-d*(e.ctrlKey?.009:.0045);                          /* pincement du pave tactile */
+  pas=Math.max(-.8,Math.min(.8,pas));                        /* un cran ~ un demi-niveau */
   /* on part du zoom vise, pas du zoom courant : les crans s'additionnent
      meme pendant une animation, sinon le geste perd des crans */
   if(cible==null)cible=map.getZoom();
