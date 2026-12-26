@@ -119,7 +119,12 @@ body.plein header,body.plein .bar,body.plein #hors{display:none}
 #ovbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#f6f1e7;padding:4px 6px 10px;font-size:14px}
 #ovbar b{font:800 16px Georgia,serif}#ovbar span{opacity:.75;font-size:13px}
 #ovbar button{margin-left:0}#ovbar button:last-child{margin-left:auto}
-#ovc{flex:1;min-height:0;overflow:auto;background:#f6f1e7;border-radius:14px}
+#ovc{flex:1;min-height:0;overflow:auto;background:#f6f1e7;border-radius:14px;
+ display:flex;align-items:center;justify-content:center;padding:10px}
+#ovc svg{width:auto!important;height:auto!important;max-width:100%;max-height:100%;
+ display:block;cursor:zoom-in}
+#ovc.v1 {align-items:flex-start;justify-content:flex-start}
+#ovc.v1 svg{max-width:none;max-height:none;cursor:zoom-out}
 @media(max-width:760px){#side{display:none}#burger{display:block}#side.show{display:block;position:absolute;z-index:450;inset:0 auto 0 0;background:var(--pap);width:85%}
  #dz{width:100%;top:auto;height:80%;transform:translateY(102%);border-left:0;border-top:2px solid var(--rule);border-radius:18px 18px 0 0}
  #dz.on{transform:none}.ctl{margin-left:0;width:100%}.ctl button{flex:1;padding:8px 6px}}
@@ -327,7 +332,7 @@ body.plein #hint{display:none}
  <p id="ovt-d"></p><textarea id="ovt-t" readonly spellcheck="false"></textarea>
  <button id="ovt-c" class="cp">Tout copier</button></div></div>
 <div id="ov"><div id="ovbar"><b>Image de l'arbre</b><span id="ov-q"></span>
-  <button id="ov-png">Télécharger en PNG</button><button id="ov-dl">Fichier vectoriel (SVG)</button><button id="ov-pr">Imprimer</button><button id="ov-x">Fermer</button></div><div id="ovc"></div></div>
+  <button id="ov-pdf">Télécharger en PDF</button><button id="ov-png">Image PNG</button><button id="ov-dl">Fichier vectoriel (SVG)</button><button id="ov-pr">Imprimer</button><button id="ov-x">Fermer</button></div><div id="ovc"></div></div>
 </main>
 <script src="leaflet.js"></script>
 <script src="dep.js"></script>
@@ -336,5 +341,6 @@ body.plein #hint{display:none}
 <script src="base.js"></script>
 <script src="communes.js"></script>
 <script defer src="monde.js"></script>
+<script src="jspdf.js"></script>
 <script src="app.js"></script>
 </body></html>

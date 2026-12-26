@@ -174,20 +174,29 @@ function fit(){const r=vp.getBoundingClientRect();if(!r.width)return;
 function zoomAt(f,cx,cy){const n=Math.max(.0004,Math.min(60,k*f));tx=cx-(cx-tx)*n/k;ty=cy-(cy-ty)*n/k;k=n;draw();snap()}
 vp.addEventListener('wheel',e=>{if(MODE==='cone')return;e.preventDefault();const r=vp.getBoundingClientRect();
  zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.012:.0016)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
-const PT=new Map();let last=null,moved=false,t0=0;
+const PT=new Map();let last=null,moved=false,t0=0,pincee=null;
 vp.addEventListener('dragstart',e=>e.preventDefault());
 vp.addEventListener('selectstart',e=>e.preventDefault());
-vp.addEventListener('pointerdown',e=>{if(MODE==='cone')return;e.preventDefault();vp.setPointerCapture(e.pointerId);PT.set(e.pointerId,e);
- if(PT.size===1){last=[e.clientX,e.clientY];moved=false;t0=e.timeStamp;vp.classList.add('drag')}});
-vp.addEventListener('pointermove',e=>{if(MODE==='cone')return;if(!PT.has(e.pointerId))return;const pv=[...PT.values()];PT.set(e.pointerId,e);
+/* centre et ecartement des deux doigts, dans le repere de la vue */
+function _pince(){const a=[...PT.values()];if(a.length<2)return null;
  const r=vp.getBoundingClientRect();
+ return {d:Math.hypot(a[0].clientX-a[1].clientX,a[0].clientY-a[1].clientY),
+         x:(a[0].clientX+a[1].clientX)/2-r.left,
+         y:(a[0].clientY+a[1].clientY)/2-r.top}}
+vp.addEventListener('pointerdown',e=>{if(MODE==='cone')return;e.preventDefault();vp.setPointerCapture(e.pointerId);PT.set(e.pointerId,e);
+ if(PT.size===1){last=[e.clientX,e.clientY];moved=false;t0=e.timeStamp;vp.classList.add('drag')}
+ else if(PT.size===2){last=null;moved=true;pincee=_pince()}});   /* on repart de zero : sinon l'ecart perime fait sauter la vue */
+vp.addEventListener('pointermove',e=>{if(MODE==='cone')return;if(!PT.has(e.pointerId))return;PT.set(e.pointerId,e);
  if(PT.size===1&&last){const dx=e.clientX-last[0],dy=e.clientY-last[1];
   if(Math.abs(dx)+Math.abs(dy)>3)moved=true;tx+=dx;ty+=dy;last=[e.clientX,e.clientY];draw()}
- else if(PT.size===2){const a=[...PT.values()];
-  const d=Math.hypot(a[0].clientX-a[1].clientX,a[0].clientY-a[1].clientY);
-  const pd=Math.hypot(pv[0].clientX-pv[1].clientX,pv[0].clientY-pv[1].clientY);
-  if(pd>0)zoomAt(d/pd,(a[0].clientX+a[1].clientX)/2-r.left,(a[0].clientY+a[1].clientY)/2-r.top)}});
-const up=e=>{if(MODE==='cone')return;PT.delete(e.pointerId);if(!PT.size){vp.classList.remove('drag');last=null;
+ else if(PT.size===2){const p=_pince();if(!p||!pincee){pincee=p;return}
+  /* le dessin suit le centre des doigts, puis on applique l'ecartement */
+  tx+=p.x-pincee.x;ty+=p.y-pincee.y;
+  if(pincee.d>0&&p.d>0)zoomAt(p.d/pincee.d,p.x,p.y);else draw();
+  pincee=p}});
+const up=e=>{if(MODE==='cone')return;PT.delete(e.pointerId);
+ if(PT.size===1){const q=[...PT.values()][0];last=[q.clientX,q.clientY];pincee=null;moved=true}  /* un doigt reste : on repart de SA position */
+ if(!PT.size){vp.classList.remove('drag');last=null;pincee=null;
  if(!moved&&e.timeStamp-t0<400){
   if(document.body.classList.contains('plein')){plein(false);return}
   const el=document.elementFromPoint(e.clientX,e.clientY);
@@ -544,7 +553,11 @@ const ov=B('ov');
 function apercu(){const x=svgExport();B('ovc').innerHTML=x;
  var q=B('ov-q');if(q)q.textContent=((P(S.racine)&&NOM(P(S.racine)))||'Arbre')+' \u00b7 '+
   Object.keys(LY.Y||{}).length+' personnes \u00b7 '+(LY.maxG+1)+' g\u00e9n\u00e9rations';
- const s0=B('ovc').querySelector('svg');if(s0){s0.removeAttribute('width');s0.removeAttribute('height');s0.style.width='100%';s0.style.height='auto'}
+ /* on laisse width/height : avec max-width/max-height le dessin s'ajuste
+    a la fenetre sans jamais etre agrandi au-dela de sa taille reelle */
+ B('ovc').classList.remove('v1');
+ const s0=B('ovc').querySelector('svg');
+ if(s0)s0.onclick=function(){B('ovc').classList.toggle('v1')};
  ov.classList.add('on')}
 B('dl-svg').onclick=apercu;
 B('ov-x').onclick=()=>ov.classList.remove('on');
@@ -1239,3 +1252,32 @@ function nomFichier(ext){
  var op=B('ov-png');if(op)op.onclick=function(){svgEnPng(2,nomFichier('png'))};
  var opr=B('ov-pr');if(opr)opr.onclick=function(){window.print()};
 })();
+
+/* ---------- PDF : une page a la taille exacte du dessin ---------- */
+function svgEnPdf(nom){
+ if(typeof window.jspdf==='undefined'){etat('PDF indisponible','err');return}
+ var src=svgExport();
+ var m=src.match(/<svg[^>]*width="(\d+)"[^>]*height="(\d+)"/);
+ var w=m?+m[1]:1600,h=m?+m[2]:1000;
+ var ech=Math.min(3,Math.max(1.5,2400/Math.max(w,h)));   /* ~150 ppp a l'impression */
+ var img=new Image();
+ img.onload=function(){
+  var c=document.createElement('canvas');
+  c.width=Math.round(w*ech);c.height=Math.round(h*ech);
+  var g=c.getContext('2d');
+  g.fillStyle='#faf6ec';g.fillRect(0,0,c.width,c.height);
+  g.drawImage(img,0,0,c.width,c.height);
+  try{
+   /* 1 point PDF = 1/72 pouce ; on vise 150 ppp, d'ou le facteur 72/150 */
+   var pw=w*72/150,ph=h*72/150;
+   var pdf=new window.jspdf.jsPDF({orientation:pw>ph?'landscape':'portrait',
+    unit:'pt',format:[pw,ph],compress:true});
+   pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,pw,ph);
+   pdf.save(nom);
+   etat('PDF t\u00e9l\u00e9charg\u00e9 \u2713','ok');
+  }catch(e){etat('PDF impossible \u00e0 produire','err')}
+ };
+ img.onerror=function(){etat('PDF impossible \u00e0 produire','err')};
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src);
+}
+(function(){var b=B('ov-pdf');if(b)b.onclick=function(){svgEnPdf(nomFichier('pdf'))}})();
