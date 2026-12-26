@@ -789,14 +789,20 @@ function ephPhrase(e){
  }
  return (FEM(p)?'morte il y a ':'mort il y a ')+n+(n>1?' ans':' an')}
 /* age qu'avait une personne a une date donnee */
-function ageA(p,j,m,a){var b=jm(p.nais.d);
+function ageA(p,j,m,a){if(bornee(p.nais.d))return null;
+ var b=jm(p.nais.d);
  var na=b?b.a:(parseInt(AN2(p.nais.d),10)||null);
  if(!na)return null;
  var y=a-na;
  if(b&&(m<b.m||(m===b.m&&j<b.j)))y--;
  return (y>=0&&y<=110)?y:null}
+/* « avant 1817 », « après 1936 » sont des bornes, pas des dates : en tirer un age
+   donnerait un chiffre faux. Seules les dates fermees sont comptees. */
+var RX_BORNE=/^\s*(avant|apr[e\u00e8]s|av|ap)\.?\s/i;
+function bornee(d){return RX_BORNE.test(String(d||''))}
 /* age au deces : exact si les deux dates sont completes, sinon par les annees */
 function ageAuDeces(p){
+ if(bornee(p.nais.d)||bornee(p.dec.d))return null;
  var a=jm(p.nais.d),b=jm(p.dec.d);
  if(a&&b){var y=b.a-a.a;if(b.m<a.m||(b.m===a.m&&b.j<a.j))y--;
   return (y>=0&&y<=120)?y:null}
@@ -850,9 +856,10 @@ function ephRecords(){
  var ids=ephPorte(),R=[],an=new Date().getFullYear();
  var vieDe=function(i){var p=P(i);if(!p)return null;var a=ageAuDeces(p);
   return (a==null||a>115)?null:a};
- var neEn=function(i){var p=P(i);if(!p)return null;
+ var neEn=function(i){var p=P(i);if(!p||bornee(p.nais.d))return null;
   var a=parseInt(AN2(p.nais.d),10);return (!a||a<1300||a>an)?null:a};
  var ageAuj=function(i){var p=P(i);if(!p||p.dec.mort||AN2(p.dec.d))return null;
+  if(bornee(p.nais.d))return null;
   var q=jm(p.nais.d),a=parseInt(AN2(p.nais.d),10);if(!a)return null;
   var g=q?ansDepuis(q.j,q.m,q.a):(an-a);return (g<0||g>112)?null:g};
  var marEn=function(i){var q=mariageDe(P(i));return q?q.a:null};
