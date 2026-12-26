@@ -867,6 +867,57 @@ function ephRecords(){
  R.push({t:'Les plus anciens mariages',l:top3(ids,marEn,false),f:function(v){return 'en '+v}});
  R.push({t:'Mariés les plus jeunes',l:top3(ids,ageMar,false),f:ans});
  return R.filter(function(r){return r.l.length})}
+
+/* ---------- quelques chiffres sur l'ensemble du perimetre ---------- */
+var JSEM=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+function ephChiffres(){
+ var ids=ephPorte(),C=[],an=new Date().getFullYear();
+ var moy=function(L){return L.length?Math.round(L.reduce(function(a,b){return a+b},0)/L.length):null};
+ var sommet=function(c){var k=null;for(var x in c)if(k===null||c[x]>c[k])k=x;return k};
+ var vies=[],mars=[],mNais={},mDec={},pre={},com={},jsem={},h=0,f=0,plus=0,plusId=null;
+ ids.forEach(function(i){var p=P(i);if(!p)return;
+  var a=ageAuDeces(p);if(a!=null&&a<=115)vies.push(a);
+  var q=mariageDe(p);
+  if(q){var am=ageA(p,q.j,q.m,q.a);if(am!=null&&am>=10&&am<=90)mars.push(am)}
+  var n=jm(p.nais.d);
+  if(n){mNais[n.m]=(mNais[n.m]||0)+1;
+   var d=new Date(n.a,n.m-1,n.j);
+   if(n.a>1582)jsem[d.getDay()]=(jsem[d.getDay()]||0)+1}
+  var d2=jm(p.dec.d);if(d2)mDec[d2.m]=(mDec[d2.m]||0)+1;
+  var pr=(p.prenom||'').trim().split(/[\s-]+/)[0];
+  if(pr)pre[pr]=(pre[pr]||0)+1;
+  [p.nais.l,p.dec.l].forEach(function(l){l=(l||'').trim();if(l)com[l]=(com[l]||0)+1});
+  if(p.genre==='M')h++;else if(p.genre==='F')f++;
+  var g=LY.G[i];if(g!=null&&g>plus){plus=g;plusId=i}});
+ var v=moy(vies);
+ if(v)C.push({t:'Âge moyen au décès',v:v+' ans',d:'sur '+vies.length+' personnes'});
+ var m=moy(mars);
+ if(m)C.push({t:'Âge moyen au mariage',v:m+' ans',d:'sur '+mars.length+' mariages'});
+ var bn=sommet(mNais);
+ if(bn)C.push({t:'On naît surtout en',v:MOIS[bn-1],d:mNais[bn]+' naissances'});
+ var bd=sommet(mDec);
+ if(bd)C.push({t:'On meurt surtout en',v:MOIS[bd-1],d:mDec[bd]+' décès'});
+ var bp=sommet(pre);
+ if(bp)C.push({t:'Le prénom le plus porté',v:bp,d:pre[bp]+' personnes'});
+ var bc=sommet(com);
+ if(bc)C.push({t:'La commune la plus présente',v:bc,d:com[bc]+' événements'});
+ var bj=sommet(jsem);
+ if(bj!=null)C.push({t:'Le jour qui revient le plus',v:JSEM[bj],d:jsem[bj]+' naissances'});
+ if(h+f)C.push({t:'Hommes et femmes',v:Math.round(100*h/(h+f))+' / '+Math.round(100*f/(h+f))+' %',
+  d:h+' hommes, '+f+' femmes'});
+ if(plusId&&P(plusId)){var ap=AN2(P(plusId).nais.d);
+  C.push({t:'La génération la plus lointaine',v:'la '+plus+'e',
+   d:NOM(P(plusId))+(ap?', né en '+ap:'')})}
+ return C}
+function ephBlocChiffres(box){
+ var C=ephChiffres();if(!C.length)return;
+ var t=document.createElement('p');t.className='lab';t.textContent='Quelques chiffres';
+ box.appendChild(t);
+ var g=document.createElement('div');g.className='chif';
+ C.forEach(function(c){var d=document.createElement('div');d.className='ch';
+  d.innerHTML='<u>'+E(c.t)+'</u><b>'+E(c.v)+'</b><i>'+E(c.d)+'</i>';
+  g.appendChild(d)});
+ box.appendChild(g)}
 function ephEncadre(box){
  var R=ephRecords();if(!R.length)return;
  var t=document.createElement('p');t.className='lab';t.textContent='Les records de la famille';
@@ -967,6 +1018,7 @@ function ephPanneau(side){
   bt3.onclick=function(){MFIL.clear();majEph()};fam.appendChild(bt3)}
  box.appendChild(fam);
  ephEncadre(box);
+ ephBlocChiffres(box);
  /* la liste */
  var tl=document.createElement('p');tl.className='lab';tl.textContent='Les événements';
  box.appendChild(tl);

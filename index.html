@@ -468,6 +468,19 @@ body.plein #hint{display:none}
 #ephwrap .recs .rl.un b{font-weight:600}
 #ephwrap .recs .rl i{font:500 12.5px system-ui;font-style:normal;color:#8a6d3b;white-space:nowrap}
 @media(max-width:760px){#ephwrap .recs{grid-template-columns:1fr;gap:10px}}
+
+/* ---- quelques chiffres ---- */
+#ephwrap .chif{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));
+ gap:10px;margin:0 0 6px}
+#ephwrap .chif .ch{display:flex;flex-direction:column;gap:2px;
+ border:1px solid var(--rule);background:#fffdf8;border-radius:12px;padding:11px 13px}
+#ephwrap .chif .ch u{text-decoration:none;font:600 10.5px system-ui;letter-spacing:.9px;
+ text-transform:uppercase;color:var(--soft)}
+#ephwrap .chif .ch b{font:600 19px/1.2 Georgia,serif;color:var(--ink);overflow-wrap:anywhere}
+#ephwrap .chif .ch b::first-letter{text-transform:uppercase}
+#ephwrap .chif .ch i{font:400 12.5px system-ui;font-style:normal;color:#8a7f72}
+@media(max-width:760px){#ephwrap .chif{grid-template-columns:1fr 1fr;gap:8px}
+ #ephwrap .chif .ch{padding:9px 10px}#ephwrap .chif .ch b{font-size:16.5px}}
 </style></head><body>
 <header><div class="top"><h1>L'arbre d'Enzo Boiteau</h1>
 <nav><button id="n-arbre" aria-pressed="true">Arbre</button><button id="n-carte" aria-pressed="false">Carte</button><button id="n-eph" aria-pressed="false">Éphéméride</button></nav></div>
@@ -509,5 +522,5 @@ body.plein #hint{display:none}
 <script defer src="monde.js"></script>
 <script src="jspdf.js"></script>
 <script src="svg2pdf.js"></script>
-<script src="app.js?v=1798321559"></script>
+<script src="app.js?v=1798321838"></script>
 </body></html>
