@@ -598,7 +598,6 @@ function initCarte(){if(map||typeof L==='undefined')return;
  let ok=false;t.on('tileload',()=>{ok=true});
  t.on('tileerror',()=>{});
  couche=L.layerGroup().addTo(map);
- map.on('zoomend',function(){majVilles()});
  zoomContinu()}
 
 /* Zoom continu facon globe : la molette de Leaflet avance par paliers animes,
@@ -606,14 +605,13 @@ function initCarte(){if(map||typeof L==='undefined')return;
    une fois par image, sans animation : la carte suit le doigt sans a-coup. */
 function zoomContinu(){if(!map)return;
  map.scrollWheelZoom.disable();
- var cumul=0,pt=null,enCours=false,finT=null;
+ var cumul=0,pt=null,enCours=false;
  function image(){enCours=false;
   if(!cumul)return;
   var z=map.getZoom()+cumul;cumul=0;
   z=Math.max(map.getMinZoom(),Math.min(map.getMaxZoom(),z));
   if(Math.abs(z-map.getZoom())<1e-4)return;
-  map.setZoomAround(pt,z,{animate:false});
-  majVilles()}
+  map.setZoomAround(pt,z,{animate:false})}
  map.getContainer().addEventListener('wheel',function(e){
   e.preventDefault();
   var d=e.deltaY;
@@ -621,23 +619,8 @@ function zoomContinu(){if(!map)return;
   cumul+=-d*(e.ctrlKey?.012:.0032);                          /* pincement du pave tactile */
   pt=map.mouseEventToContainerPoint(e);
   if(!enCours){enCours=true;requestAnimationFrame(image)}
-  clearTimeout(finT);finT=setTimeout(function(){VZ=-1;majVilles()},160);
  },{passive:false})}
 var PL=null,PLARR=[],INC=[],ANMIN=1600,ANMAX=2026,AN=null,PLAY=null;
-var VLAY=null,VMK=null,VZ=-1;
-/* les reperes sont ajoutes ou retires selon le zoom : masques, Leaflet les
-   repositionnait tous a chaque mouvement, d'ou les a-coups */
-function majVilles(){if(!map||typeof VILLES==='undefined')return;
- if(!VLAY){VLAY=L.layerGroup().addTo(map);
-  VMK=VILLES.map(function(v){
-   var m=L.marker([v[1],v[2]],{icon:L.divIcon({className:'vrep',
-    html:'<i></i><b>'+E(v[0])+'</b>',iconSize:[0,0]}),interactive:false,keyboard:false});
-   m._zmin=v[3];m._vu=false;return m})}
- var z=map.getZoom();if(z===VZ)return;VZ=z;
- VMK.forEach(function(m){var vu=z>=m._zmin;
-  if(vu===m._vu)return;m._vu=vu;
-  if(vu)VLAY.addLayer(m);else VLAY.removeLayer(m)})}
-
 function majCarte(){initCarte();if(!map||!couche)return;
  const pl={},inconnus=[],tous=[];
  const dedans=LY.ALL||new Set(Object.keys(S.p));
@@ -666,7 +649,7 @@ function majCarte(){initCarte();if(!map||!couche)return;
  ANMIN=mn<9999?mn:1600;ANMAX=Math.max(mx,new Date().getFullYear());
  const sl=B('an');
  if(sl){sl.min=ANMIN;sl.max=ANMAX;sl.value=(AN===null?ANMAX:AN)}
- dessineCarte();VZ=-1;majVilles()}
+ dessineCarte()}
 
 var ONG='lieux';
 var MFIL=new Set();
