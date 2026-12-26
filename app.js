@@ -668,6 +668,104 @@ function majCarte(){initCarte();if(!map||!couche)return;
  dessineCarte()}
 
 var ONG='lieux';
+/* ---------- Ephemeride : qui est ne ou mort tel jour, tel mois ---------- */
+var EPH={mois:0,jour:0,type:'tout'};   /* mois 0 = toute l'annee, jour 0 = tout le mois */
+var MOIS=['janvier','février','mars','avril','mai','juin','juillet','août',
+          'septembre','octobre','novembre','décembre'];
+/* jour et mois d'une date JJ/MM/AAAA ; les annees seules n'ont pas de jour */
+function jm(d){var m=String(d||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{3,4})$/);
+ if(!m)return null;var j=+m[1],mo=+m[2];
+ if(mo<1||mo>12||j<1||j>31)return null;
+ return {j:j,m:mo,a:+m[3]}}
+function ephEvts(){
+ var dedans=LY.ALL||new Set(Object.keys(S.p));
+ var out=[];
+ Object.keys(S.p).forEach(function(id){
+  if(!dedans.has(id)&&(LY.fr||[]).indexOf(id)<0)return;
+  var bi=bidx(id);if(MFIL.size&&!MFIL.has(bi))return;
+  var p=P(id);if(!p)return;
+  [['nais','naissance'],['dec','deces']].forEach(function(f){
+   if(EPH.type!=='tout'&&EPH.type!==f[1])return;
+   var q=jm(p[f[0]].d);if(!q)return;
+   if(EPH.mois&&q.m!==EPH.mois)return;
+   if(EPH.jour&&q.j!==EPH.jour)return;
+   out.push({id:id,p:p,kind:f[1],j:q.j,m:q.m,a:q.a,lieu:p[f[0]].l||''})})});
+ out.sort(function(a,b){return a.m-b.m||a.j-b.j||a.a-b.a});
+ return out}
+/* la phrase sous chaque evenement */
+function ephPhrase(e){
+ var an=new Date().getFullYear(),p=e.p;
+ if(e.kind==='naissance'){
+  var mortAn=parseInt(AN2(p.dec.d),10)||null;
+  if(!p.dec.mort&&!mortAn&&an-e.a<110)
+   return 'a '+(an-e.a)+' ans';
+  var q=an-e.a;
+  return (FEM(p)?'elle aurait eu ':'il aurait eu ')+q+' ans';
+ }
+ var d=an-e.a;
+ return (FEM(p)?'morte il y a ':'mort il y a ')+d+(d>1?' ans':' an')}
+function ephPanneau(side){
+ var box=document.createElement('div');box.className='eph';
+ /* mois */
+ var bm=document.createElement('div');bm.className='mois';
+ var bt=document.createElement('button');bt.textContent='Toute l\u2019année';
+ bt.className=EPH.mois?'':'on';
+ bt.onclick=function(){EPH.mois=0;EPH.jour=0;dessineCarte()};bm.appendChild(bt);
+ MOIS.forEach(function(nm,i){var b=document.createElement('button');
+  b.textContent=nm.slice(0,4);b.title=nm;
+  b.className=(EPH.mois===i+1?'on':'');
+  b.onclick=function(){EPH.mois=i+1;dessineCarte()};bm.appendChild(b)});
+ box.appendChild(bm);
+ /* jour, seulement si un mois est choisi */
+ if(EPH.mois){
+  var lj=document.createElement('label');lj.className='jl';
+  lj.innerHTML='<span>Jour</span>';
+  var sj=document.createElement('select');
+  var o0=document.createElement('option');o0.value='0';o0.textContent='tout le mois';
+  sj.appendChild(o0);
+  var nbj=[31,29,31,30,31,30,31,31,30,31,30,31][EPH.mois-1];
+  for(var d=1;d<=nbj;d++){var o=document.createElement('option');o.value=String(d);
+   o.textContent=d+' '+MOIS[EPH.mois-1];sj.appendChild(o)}
+  sj.value=String(EPH.jour);
+  sj.onchange=function(){EPH.jour=+sj.value;dessineCarte()};
+  lj.appendChild(sj);box.appendChild(lj)}
+ /* type d'evenement */
+ var bt2=document.createElement('div');bt2.className='typ';
+ [['tout','Tout'],['naissance','Naissances'],['deces','Décès']].forEach(function(t){
+  var b=document.createElement('button');b.textContent=t[1];
+  b.className=(EPH.type===t[0]?'on':'');
+  b.onclick=function(){EPH.type=t[0];dessineCarte()};bt2.appendChild(b)});
+ box.appendChild(bt2);
+ /* rappel du cadre : racine, generations, familles */
+ var rap=document.createElement('p');rap.className='onote';
+ var nf=MFIL.size?(MFIL.size+' famille'+(MFIL.size>1?'s':'')):'toutes les familles';
+ rap.innerHTML='Sur '+Object.keys(LY.Y||{}).length+' personnes \u00b7 '+(LY.maxG+1)+
+  ' g\u00e9n\u00e9rations depuis <b>'+E(NOM(P(S.racine)||norm({})))+'</b> \u00b7 '+nf+
+  '.<br>Change tout cela avec les boutons de l\u2019arbre (G\u00e9n\u00e9rations, Centrer sur\u2026) et les familles ci-dessus.';
+ box.appendChild(rap);
+ /* la liste */
+ var evts=ephEvts();
+ var cpt=document.createElement('div');cpt.className='ecpt';
+ cpt.textContent=evts.length?(evts.length+' \u00e9v\u00e9nement'+(evts.length>1?'s':'')):'Aucun \u00e9v\u00e9nement';
+ box.appendChild(cpt);
+ var cur='';
+ evts.forEach(function(e){
+  var cle=e.m+'-'+e.j;
+  if(cle!==cur){cur=cle;var h=document.createElement('h3');h.className='ejour';
+   h.textContent=e.j+' '+MOIS[e.m-1];box.appendChild(h)}
+  var b=document.createElement('button');b.className='ev';
+  b.innerHTML='<span class="dot" style="background:'+coul(e.id)+'"></span>'+
+   '<span class="pn"><b>'+E(NOM(e.p))+'</b>'+
+   '<i>'+(e.kind==='naissance'?(FEM(e.p)?'née':'né'):(FEM(e.p)?'morte':'mort'))+
+   ' en '+e.a+(e.lieu?' \u00e0 '+E(e.lieu):'')+'</i>'+
+   '<em>'+E(ephPhrase(e))+'</em></span>';
+  b.onclick=function(){fiche(e.id)};
+  box.appendChild(b)});
+ if(!evts.length){var v=document.createElement('p');v.className='onote';
+  v.textContent='Personne dans ce cadre n\u2019a de date au jour pr\u00e8s pour cette p\u00e9riode. '+
+   'Beaucoup d\u2019anc\u00eatres anciens n\u2019ont qu\u2019une ann\u00e9e.';box.appendChild(v)}
+ side.appendChild(box)}
+
 var MFIL=new Set();
 /* part genealogique de chaque origine : on descend chaque ligne jusqu'a son
    plus ancien ancetre connu, et on lui attribue sa part (1/2^generation). */
@@ -727,7 +825,7 @@ function persRes(box,mk){box.innerHTML='';
    (an?' \u00b7 '+E(an):'')+'</i></span>';
   if(o.ou)b.onclick=function(){map.flyTo([o.ou.lat,o.ou.lon],13,{duration:.9});
    var m=mk[o.ou.lab];if(m)setTimeout(function(){m.openPopup()},950);
-   var sd=B('side');if(sd)sd.classList.remove('show')};
+   var sd=B('side');if(sd)sd.classList.remove('show');var bg=B('burger');if(bg)bg.textContent='Lieux'};
   else b.disabled=true;
   box.appendChild(b)});
  if(out.length>30){var d=document.createElement('div');d.className='nope';
@@ -777,7 +875,7 @@ function dessineCarte(){if(!map||!couche||!PL)return;couche.clearLayers();majMHi
  lgb.appendChild(nb);
  side.appendChild(lgb);
  const ong=document.createElement('div');ong.className='ong';
- [['lieux','Lieux'],['origines','Origines']].forEach(([k,lab])=>{
+ [['lieux','Lieux'],['origines','Origines'],['eph','Éphéméride']].forEach(([k,lab])=>{
   const t=document.createElement('button');t.textContent=lab;
   t.className='tb'+(ONG===k?' on':'');
   t.onclick=()=>{ONG=k;dessineCarte()};ong.appendChild(t)});
@@ -827,11 +925,11 @@ function dessineCarte(){if(!map||!couche||!PL)return;couche.clearLayers();majMHi
   if(e.dep!==cur){cur=e.dep;const h=document.createElement('h3');h.className='dep';
    h.textContent=(DEPN[e.dep]||e.dep)+' ('+e.dep+')';h.title='Zoomer sur ce d\u00e9partement';
    const dp=e.dep;h.onclick=()=>{const gg=PLARR.filter(z=>z.dep===dp);
-    map.flyToBounds(L.latLngBounds(gg.map(z=>[z.lat,z.lon])).pad(.35),{duration:.9});side.classList.remove('show')};
+    map.flyToBounds(L.latLngBounds(gg.map(z=>[z.lat,z.lon])).pad(.35),{duration:.9});side.classList.remove('show');var bg=B('burger');if(bg)bg.textContent='Lieux'};
    lst.appendChild(h)}
   const b=document.createElement('button');
   b.innerHTML='<span class="dot" style="background:'+c+';opacity:'+(.25+.75*u).toFixed(2)+'"></span><b>'+E(e.lab)+'</b> <i>\u00b7 '+q.length+'</i>';
-  b.onclick=()=>{map.flyTo([e.lat,e.lon],15,{duration:.9});mk[e.lab].openPopup();side.classList.remove('show')};
+  b.onclick=()=>{map.flyTo([e.lat,e.lon],15,{duration:.9});mk[e.lab].openPopup();side.classList.remove('show');var bg=B('burger');if(bg)bg.textContent='Lieux'};
   lst.appendChild(b)});
  if(ONG==='origines'){const og=document.createElement('div');
   const ori=origines(),mx=ori.length?ori[0].part:1;
@@ -843,6 +941,7 @@ function dessineCarte(){if(!map||!couche||!PL)return;couche.clearLayers();majMHi
     (pc>=1?pc.toFixed(1):pc.toFixed(2))+'\u00a0%</i></div>'+
     '<div class="orgb"><span style="width:'+(o.part/mx*100).toFixed(1)+'%"></span></div></div>'});
   og.innerHTML=oh;side.appendChild(og)}
+ if(ONG==='eph')ephPanneau(side);
  if(INC.length){const h=document.createElement('h3');h.textContent='Non localis\u00e9s';lst.appendChild(h);
   const d=document.createElement('p');d.className='nl';d.textContent=INC.join(', ');lst.appendChild(d)}
  const lab=B('anlab');
@@ -856,7 +955,9 @@ function togglePlay(){if(PLAY){stopPlay();return}
  PLAY=setInterval(()=>{y+=pas;
   if(y>=ANMAX){AN=null;B('an').value=ANMAX;dessineCarte();stopPlay();return}
   AN=y;B('an').value=y;dessineCarte()},70)}
-B('burger').onclick=()=>B('side').classList.toggle('show');
+/* un seul bouton pour ouvrir et refermer le panneau de la carte */
+B('burger').onclick=function(){var s=B('side'),o=s.classList.toggle('show');
+ B('burger').textContent=o?'\u2715 Fermer':'Lieux'};
 B('an').oninput=function(){stopPlay();const v=+this.value;AN=(v>=ANMAX)?null:v;dessineCarte()};
 B('an-tout').onclick=()=>{stopPlay();AN=null;B('an').value=ANMAX;dessineCarte()};
 B('an-play').onclick=togglePlay;
