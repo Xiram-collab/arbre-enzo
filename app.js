@@ -641,24 +641,30 @@ function initCarte(){if(map||typeof L==='undefined')return;
 /* Zoom de la molette : Leaflet anime l'echelle en CSS et ne recharge les tuiles
    qu'une fois le geste fini. Appliquer le zoom a chaque image, comme je le faisais,
    obligeait la carte a recharger sans arret, d'ou les blancs. */
+/* Le premier cran part tout de suite ; les suivants s'accumulent et sont appliques
+   par paquets. Attendre la fin du geste avant d'agir donnait un temps mort. */
 function zoomContinu(){if(!map)return;
- var fin=null,cible=null,pt=null;
+ var cible=null,pt=null,attente=null,libre=true;
  map.scrollWheelZoom.disable();
+ function applique(){
+  attente=null;
+  if(cible==null){libre=true;return}
+  var c=cible;cible=null;
+  if(Math.abs(c-map.getZoom())<.005){libre=true;return}
+  map.setZoomAround(pt,c,{animate:true,duration:.12});
+  setTimeout(function(){libre=true;if(cible!=null&&!attente)applique()},100);
+ }
  map.getContainer().addEventListener('wheel',function(e){
   e.preventDefault();
   var d=e.deltaY;
   if(e.deltaMode===1)d*=16; else if(e.deltaMode===2)d*=400;   /* lignes ou pages */
-  var pas=-d*(e.ctrlKey?.006:.0016);                          /* pincement du pave tactile */
-  pas=Math.max(-.6,Math.min(.6,pas));                         /* jamais plus d'un demi-niveau d'un coup */
+  var pas=-d*(e.ctrlKey?.006:.0022);                          /* pincement du pave tactile */
+  pas=Math.max(-.7,Math.min(.7,pas));
   if(cible==null)cible=map.getZoom();
   cible=Math.max(map.getMinZoom(),Math.min(map.getMaxZoom(),cible+pas));
   pt=map.mouseEventToContainerPoint(e);
-  clearTimeout(fin);
-  fin=setTimeout(function(){
-   var c=cible;cible=null;
-   if(Math.abs(c-map.getZoom())<.01)return;
-   map.setZoomAround(pt,c,{animate:true,duration:.25});
-  },55);                                                      /* on laisse le geste se terminer */
+  if(libre&&!attente){libre=false;applique()}               /* reaction immediate */
+  else if(!attente)attente=setTimeout(applique,60);         /* la suite par paquets */
  },{passive:false})}
 var PL=null,PLARR=[],INC=[],ANMIN=1600,ANMAX=2026,AN=null,PLAY=null;
 function majCarte(){initCarte();if(!map||!couche)return;
@@ -718,21 +724,37 @@ function ephEvts(){
    out.push({id:id,p:p,kind:f[1],j:q.j,m:q.m,a:q.a,lieu:p[f[0]].l||''})})});
  out.sort(function(a,b){return a.m-b.m||a.j-b.j||a.a-b.a});
  return out}
+/* annees revolues depuis une date, au jour pres : recalcule a chaque ouverture,
+   donc dans un an les ages auront augmente tout seuls */
+function ansDepuis(j,m,a){var h=new Date(),y=h.getFullYear()-a;
+ var mh=h.getMonth()+1,jh=h.getDate();
+ if(mh<m||(mh===m&&jh<j))y--;
+ return y}
+function estAujourdhui(j,m){var h=new Date();return h.getDate()===j&&h.getMonth()+1===m}
 /* la phrase sous chaque evenement */
 function ephPhrase(e){
- var an=new Date().getFullYear(),p=e.p;
+ var p=e.p,n=ansDepuis(e.j,e.m,e.a);
  if(e.kind==='naissance'){
   var mortAn=parseInt(AN2(p.dec.d),10)||null;
-  if(!p.dec.mort&&!mortAn&&an-e.a<110)
-   return 'a '+(an-e.a)+' ans';
-  var q=an-e.a;
-  return (FEM(p)?'elle aurait eu ':'il aurait eu ')+q+' ans';
+  if(!p.dec.mort&&!mortAn&&n<110)
+   return (estAujourdhui(e.j,e.m)?'anniversaire aujourd\u2019hui \u00b7 ':'')+
+    (FEM(p)?'elle a ':'il a ')+n+' ans';
+  return (FEM(p)?'elle aurait eu ':'il aurait eu ')+n+' ans'+
+   (mortAn?' \u00b7 morte'.replace('morte',FEM(p)?'morte':'mort')+' \u00e0 '+
+    Math.max(0,mortAn-e.a)+' ans':'');
  }
- var d=an-e.a;
- return (FEM(p)?'morte il y a ':'mort il y a ')+d+(d>1?' ans':' an')}
+ return (FEM(p)?'morte il y a ':'mort il y a ')+n+(n>1?' ans':' an')}
 function ephPanneau(side){
  var box=document.createElement('div');box.className='eph';
+ var intro=document.createElement('div');intro.className='intro';
+ intro.innerHTML='<h2>\u00c9ph\u00e9m\u00e9ride familiale</h2>'+
+  '<p>Les naissances et les d\u00e9c\u00e8s de la famille, rang\u00e9s par date dans l\u2019ann\u00e9e. '+
+  'Choisis un mois pour voir qui est n\u00e9 ou mort \u00e0 cette p\u00e9riode, quelle que soit l\u2019ann\u00e9e. '+
+  'Clique un nom pour ouvrir sa fiche dans l\u2019arbre.</p>';
+ box.appendChild(intro);
  /* mois */
+ var tm=document.createElement('p');tm.className='lab';tm.textContent='1. Quelle période ?';
+ box.appendChild(tm);
  var bm=document.createElement('div');bm.className='mois';
  var bt=document.createElement('button');bt.textContent='Toute l\u2019année';
  bt.className=EPH.mois?'':'on';
@@ -756,6 +778,8 @@ function ephPanneau(side){
   sj.onchange=function(){EPH.jour=+sj.value;majEph()};
   lj.appendChild(sj);box.appendChild(lj)}
  /* type d'evenement */
+ var tt=document.createElement('p');tt.className='lab';tt.textContent='2. Quels événements ?';
+ box.appendChild(tt);
  var bt2=document.createElement('div');bt2.className='typ';
  [['tout','Tout'],['naissance','Naissances'],['deces','Décès']].forEach(function(t){
   var b=document.createElement('button');b.textContent=t[1];
@@ -763,6 +787,12 @@ function ephPanneau(side){
   b.onclick=function(){EPH.type=t[0];majEph()};bt2.appendChild(b)});
  box.appendChild(bt2);
  /* qui l'on regarde : personne de depart, profondeur, familles */
+ var tq=document.createElement('p');tq.className='lab';tq.textContent='3. Quelles personnes ?';
+ box.appendChild(tq);
+ var aq=document.createElement('p');aq.className='aide';
+ aq.textContent='L\u2019\u00e9ph\u00e9m\u00e9ride ne regarde que les anc\u00eatres de la personne choisie, '+
+  'sur le nombre de g\u00e9n\u00e9rations indiqu\u00e9. Les pastilles de couleur limitent \u00e0 une ou plusieurs branches.';
+ box.appendChild(aq);
  var cadre=document.createElement('div');cadre.className='cadre';
  var l1=document.createElement('label');l1.className='jl';
  l1.innerHTML='<span>Depuis</span>';
@@ -801,13 +831,21 @@ function ephPanneau(side){
  /* la liste */
  var evts=ephEvts();
  var cpt=document.createElement('div');cpt.className='ecpt';
- cpt.textContent=evts.length?(evts.length+' \u00e9v\u00e9nement'+(evts.length>1?'s':'')):'Aucun \u00e9v\u00e9nement';
+ var quoi=EPH.type==='naissance'?'naissance':EPH.type==='deces'?'d\u00e9c\u00e8s':'\u00e9v\u00e9nement';
+ var quand=EPH.jour?(EPH.jour+' '+MOIS[EPH.mois-1]):(EPH.mois?('en '+MOIS[EPH.mois-1]):'dans l\u2019ann\u00e9e');
+ cpt.textContent=evts.length
+  ? evts.length+' '+quoi+(evts.length>1&&quoi!=='d\u00e9c\u00e8s'?'s':'')+' '+quand
+  : 'Aucun '+quoi+' '+quand;
  box.appendChild(cpt);
  var cur='';
  evts.forEach(function(e){
   var cle=e.m+'-'+e.j;
   if(cle!==cur){cur=cle;var h=document.createElement('h3');h.className='ejour';
-   h.textContent=e.j+' '+MOIS[e.m-1];box.appendChild(h)}
+   h.textContent=e.j+' '+MOIS[e.m-1];
+   if(estAujourdhui(e.j,e.m)){h.className+=' auj';
+    var bd=document.createElement('span');bd.className='bdg';bd.textContent='aujourd\u2019hui';
+    h.appendChild(bd)}
+   box.appendChild(h)}
   var b=document.createElement('button');b.className='ev';
   b.innerHTML='<span class="dot" style="background:'+coul(e.id)+'"></span>'+
    '<span class="pn"><b>'+E(NOM(e.p))+'</b>'+
@@ -890,12 +928,13 @@ function dessineCarte(){if(!map||!couche||!PL)return;couche.clearLayers();majMHi
  const tout=(AN===null),an=tout?ANMAX:AN,den=Math.max(1,an-ANMIN);
  const side=B('side');side.innerHTML='';let cur='';
  const tete=document.createElement('div');tete.className='tete';
- const bf=document.createElement('button');bf.textContent='Toute la France';
- bf.onclick=()=>map.flyTo([46.9,2.4],6,{duration:.8});tete.appendChild(bf);
- if(PLARR.some(z=>!/^\d/.test(z.dep))){const bt=document.createElement('button');
-  bt.textContent='Tout voir (étranger compris)';
-  bt.onclick=()=>map.flyToBounds(L.latLngBounds(PLARR.map(z=>[z.lat,z.lon])).pad(.12),{duration:.9});
-  tete.appendChild(bt)}
+ /* un seul bouton : il cadre sur tous les lieux, ou qu'ils soient */
+ const bf=document.createElement('button');bf.textContent='Tout voir';
+ bf.title='Recadrer la carte sur tous les lieux de l\u2019arbre';
+ bf.onclick=function(){
+  if(!PLARR.length){map.flyTo([46.9,2.4],6,{duration:.8});return}
+  map.flyToBounds(L.latLngBounds(PLARR.map(z=>[z.lat,z.lon])).pad(.12),{duration:.9})};
+ tete.appendChild(bf);
  side.appendChild(tete);
  const gps=GPS8();
  const lgb=document.createElement('div');lgb.className='mlg';
