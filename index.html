@@ -415,6 +415,39 @@ body.plein #hint{display:none}
  #ephwrap .ev .det{grid-column:2;border-left:0;padding-left:0;margin-top:5px;
   border-top:1px dashed var(--rule);padding-top:6px}
 }
+
+/* ---- Éphéméride : moins de gras, plus d'air, étiquettes colorées ---- */
+#ephwrap .eph{max-width:1040px}
+#ephwrap .ecpt{font:600 13.5px system-ui;color:var(--soft);margin:22px 0 4px;
+ letter-spacing:.2px;padding-top:14px}
+#ephwrap h3.ejour{font:600 15px Georgia,serif;color:#6b6257;margin:26px 0 10px;
+ padding-top:16px;letter-spacing:.3px}
+#ephwrap h3.ejour.auj{color:#8a6d3b;font-weight:700}
+#ephwrap h3.ejour .bdg{font-weight:600}
+#ephwrap .ev{grid-template-columns:96px minmax(0,1fr) minmax(0,1.05fr);
+ gap:14px 22px;padding:14px 12px;align-items:start}
+#ephwrap .ev+h3.ejour{margin-top:28px}
+/* l'etiquette : couleur selon l'evenement, pas du gras noir */
+#ephwrap .ev .tag{font:600 11px system-ui;letter-spacing:1px;text-transform:uppercase;
+ padding:5px 0 0;text-align:right;white-space:nowrap}
+#ephwrap .ev .tag.t-naissance{color:#4f7a4a}
+#ephwrap .ev .tag.t-mariage{color:#8a6d3b}
+#ephwrap .ev .tag.t-deces{color:#8a7f72}
+#ephwrap .ev .pn{gap:5px}
+#ephwrap .ev .pn b{font:600 16px system-ui;line-height:1.4;color:var(--ink)}
+#ephwrap .ev .pn b u{text-decoration:none;font-weight:400;color:var(--soft)}
+#ephwrap .ev .pn i{font:13.5px/1.5 system-ui;font-style:normal;color:var(--soft)}
+#ephwrap .ev .pn em{font:500 14px/1.5 system-ui;font-style:normal;color:#8a6d3b}
+#ephwrap .ev .pn small{font:400 13.5px/1.5 system-ui;color:#7d7266}
+#ephwrap .ev .det{padding-left:22px;gap:9px}
+#ephwrap .ev .det .dl{font:400 13px/1.55 system-ui}
+#ephwrap .ev .det .dl u{font-weight:600;letter-spacing:.9px;margin-bottom:1px;opacity:.85}
+@media(max-width:760px){
+ #ephwrap .ev{grid-template-columns:minmax(0,1fr);gap:4px;padding:12px 10px}
+ #ephwrap .ev .tag{text-align:left;padding:0 0 2px}
+ #ephwrap .ev .det{grid-column:1;padding-left:0;margin-top:9px;padding-top:9px}
+ #ephwrap .ev .pn b{font-size:15px}
+}
 </style></head><body>
 <header><div class="top"><h1>L'arbre d'Enzo Boiteau</h1>
 <nav><button id="n-arbre" aria-pressed="true">Arbre</button><button id="n-carte" aria-pressed="false">Carte</button><button id="n-eph" aria-pressed="false">Éphéméride</button></nav></div>
