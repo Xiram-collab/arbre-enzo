@@ -641,30 +641,30 @@ function initCarte(){if(map||typeof L==='undefined')return;
 /* Zoom de la molette : Leaflet anime l'echelle en CSS et ne recharge les tuiles
    qu'une fois le geste fini. Appliquer le zoom a chaque image, comme je le faisais,
    obligeait la carte a recharger sans arret, d'ou les blancs. */
-/* Le premier cran part tout de suite ; les suivants s'accumulent et sont appliques
-   par paquets. Attendre la fin du geste avant d'agir donnait un temps mort. */
+/* Molette : chaque cran compte pour un bon demi-niveau et part a l'image suivante,
+   sans temporisation. L'animation est courte et ne recharge les tuiles qu'a la fin. */
 function zoomContinu(){if(!map)return;
- var cible=null,pt=null,attente=null,libre=true;
+ var cible=null,pt=null,prevu=false;
  map.scrollWheelZoom.disable();
  function applique(){
-  attente=null;
-  if(cible==null){libre=true;return}
+  prevu=false;
+  if(cible==null)return;
   var c=cible;cible=null;
-  if(Math.abs(c-map.getZoom())<.005){libre=true;return}
-  map.setZoomAround(pt,c,{animate:true,duration:.12});
-  setTimeout(function(){libre=true;if(cible!=null&&!attente)applique()},100);
+  if(Math.abs(c-map.getZoom())<.004)return;
+  map.setZoomAround(pt,c,{animate:true,duration:.1});
  }
  map.getContainer().addEventListener('wheel',function(e){
   e.preventDefault();
   var d=e.deltaY;
   if(e.deltaMode===1)d*=16; else if(e.deltaMode===2)d*=400;   /* lignes ou pages */
-  var pas=-d*(e.ctrlKey?.006:.0022);                          /* pincement du pave tactile */
-  pas=Math.max(-.7,Math.min(.7,pas));
+  var pas=-d*(e.ctrlKey?.014:.0062);                          /* pincement du pave tactile */
+  pas=Math.max(-1.5,Math.min(1.5,pas));
+  /* on part du zoom vise, pas du zoom courant : les crans s'additionnent
+     meme pendant une animation, sinon le geste perd des crans */
   if(cible==null)cible=map.getZoom();
   cible=Math.max(map.getMinZoom(),Math.min(map.getMaxZoom(),cible+pas));
   pt=map.mouseEventToContainerPoint(e);
-  if(libre&&!attente){libre=false;applique()}               /* reaction immediate */
-  else if(!attente)attente=setTimeout(applique,60);         /* la suite par paquets */
+  if(!prevu){prevu=true;requestAnimationFrame(applique)}
  },{passive:false})}
 var PL=null,PLARR=[],INC=[],ANMIN=1600,ANMAX=2026,AN=null,PLAY=null;
 function majCarte(){initCarte();if(!map||!couche)return;
