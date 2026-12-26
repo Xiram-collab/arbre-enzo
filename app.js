@@ -651,14 +651,16 @@ function zoomContinu(){if(!map)return;
   if(cible==null)return;
   var c=cible;cible=null;
   if(Math.abs(c-map.getZoom())<.004)return;
-  map.setZoomAround(pt,c,{animate:true,duration:.1});
+  /* suivi direct, sans animation : la carte colle a la molette.
+     keepBuffer et updateWhenZooming evitent que le fond blanchisse. */
+  map.setZoomAround(pt,c,{animate:false});
  }
  map.getContainer().addEventListener('wheel',function(e){
   e.preventDefault();
   var d=e.deltaY;
   if(e.deltaMode===1)d*=16; else if(e.deltaMode===2)d*=400;   /* lignes ou pages */
-  var pas=-d*(e.ctrlKey?.014:.0062);                          /* pincement du pave tactile */
-  pas=Math.max(-1.5,Math.min(1.5,pas));
+  var pas=-d*(e.ctrlKey?.018:.009);                           /* pincement du pave tactile */
+  pas=Math.max(-2,Math.min(2,pas));
   /* on part du zoom vise, pas du zoom courant : les crans s'additionnent
      meme pendant une animation, sinon le geste perd des crans */
   if(cible==null)cible=map.getZoom();
@@ -766,24 +768,15 @@ function estAujourdhui(j,m){var h=new Date();return h.getDate()===j&&h.getMonth(
 /* la phrase sous chaque evenement */
 function ephPhrase(e){
  var p=e.p,n=ansDepuis(e.j,e.m,e.a);
- if(e.kind==='mariage'){
-  var am=ageA(p,e.j,e.m,e.a),o=P(e.avec),ao=o?ageA(o,e.j,e.m,e.a):null;
-  var q=[];
-  if(am!=null)q.push((FEM(p)?'elle avait ':'il avait ')+am+' ans');
-  if(ao!=null)q.push((FEM(o)?'elle en avait ':'il en avait ')+ao);
-  return 'il y a '+n+(n>1?' ans':' an')+(q.length?' \u00b7 '+q.join(', '):'')}
+ if(e.kind==='mariage')return 'il y a '+n+(n>1?' ans':' an');
  if(e.kind==='naissance'){
   var mortAn=parseInt(AN2(p.dec.d),10)||null;
   if(!p.dec.mort&&!mortAn&&n<110)
    return (estAujourdhui(e.j,e.m)?'anniversaire aujourd\u2019hui \u00b7 ':'')+
     (FEM(p)?'elle a ':'il a ')+n+' ans';
-  return (FEM(p)?'elle aurait eu ':'il aurait eu ')+n+' ans'+
-   (mortAn?' \u00b7 morte'.replace('morte',FEM(p)?'morte':'mort')+' \u00e0 '+
-    Math.max(0,mortAn-e.a)+' ans':'');
+  return (FEM(p)?'elle aurait eu ':'il aurait eu ')+n+' ans';
  }
- var ad=ageAuDeces(p);
- return (FEM(p)?'morte il y a ':'mort il y a ')+n+(n>1?' ans':' an')+
-  (ad!=null?' \u00b7 '+(FEM(p)?'elle avait ':'il avait ')+ad+' ans':'')}
+ return (FEM(p)?'morte il y a ':'mort il y a ')+n+(n>1?' ans':' an')}
 /* age qu'avait une personne a une date donnee */
 function ageA(p,j,m,a){var b=jm(p.nais.d);
  var na=b?b.a:(parseInt(AN2(p.nais.d),10)||null);
@@ -799,6 +792,21 @@ function ageAuDeces(p){
  var na=parseInt(AN2(p.nais.d),10),nd=parseInt(AN2(p.dec.d),10);
  if(na&&nd){var z=nd-na;return (z>=0&&z<=120)?z:null}
  return null}
+/* la ligne des ages, sous la phrase : on nomme les gens plutot que 'il' et 'elle' */
+function ephAges(e){
+ var p=e.p,pre=function(q){return (q.prenom||NOM(q)).split(' ')[0]};
+ if(e.kind==='mariage'){
+  var am=ageA(p,e.j,e.m,e.a),o=P(e.avec),ao=o?ageA(o,e.j,e.m,e.a):null;
+  var q=[];
+  if(am!=null)q.push(pre(p)+' avait '+am+' ans');
+  if(ao!=null)q.push(pre(o)+' en avait '+ao);
+  return q.join(', ')}
+ if(e.kind==='deces'){var ad=ageAuDeces(p);
+  return ad!=null?(pre(p)+' avait '+ad+' ans ce jour-l\u00e0'):''}
+ var mortAn=parseInt(AN2(p.dec.d),10)||null;
+ if(mortAn)return pre(p)+' est '+(FEM(p)?'morte':'mort')+' \u00e0 '+
+  Math.max(0,(ageAuDeces(p)!=null?ageAuDeces(p):mortAn-e.a))+' ans';
+ return ''}
 /* ce que l'on sait d'autre sur la personne, pour la colonne de droite */
 function ephDetails(id){
  var p=P(id),out=[];
@@ -920,13 +928,14 @@ function ephPanneau(side){
    box.appendChild(h)}
   var b=document.createElement('button');b.className='ev';
   var det=ephDetails(e.id);
-  b.innerHTML='<span class="dot" style="background:'+coul(e.id)+'"></span>'+
-   '<span class="pn"><b>'+E(NOM(e.p))+'</b>'+
-   '<i>'+(e.kind==='mariage'
-     ?('mari\u00e9'+(FEM(e.p)?'e':'')+' en '+e.a+(P(e.avec)?' avec '+E(NOM(P(e.avec))):''))
-     :((e.kind==='naissance'?(FEM(e.p)?'née':'né'):(FEM(e.p)?'morte':'mort'))+
-       ' en '+e.a+(e.lieu?' \u00e0 '+E(e.lieu):'')))+'</i>'+
-   '<em>'+E(ephPhrase(e))+'</em></span>'+
+  var ET={naissance:'Naissance',mariage:'Mariage',deces:'Décès'}[e.kind];
+  var ages=ephAges(e);
+  b.innerHTML='<span class="tag t-'+e.kind+'" style="--c:'+coul(e.id)+'">'+ET+'</span>'+
+   '<span class="pn"><b>'+E(NOM(e.p))+
+   (e.kind==='mariage'&&P(e.avec)?' <u>et</u> '+E(NOM(P(e.avec))):'')+'</b>'+
+   '<i>en '+e.a+(e.lieu?' \u00e0 '+E(e.lieu):'')+'</i>'+
+   '<em>'+E(ephPhrase(e))+'</em>'+
+   (ages?'<small>'+E(ages)+'</small>':'')+'</span>'+
    (det.length?'<span class="det">'+det.map(function(d){
      return '<span class="dl"><u>'+E(d[0])+'</u>'+E(d[1])+'</span>'}).join('')+'</span>':'');
   b.onclick=function(){onglet('arbre');fiche(e.id)};
