@@ -414,7 +414,8 @@ function fiche(id){const p=P(id);if(!p)return;ouvert=id;
  dz.classList.add('on');document.body.classList.add('fiche');rend()}
 function majRacine(){const b=B('racine'),def=S.racine===RACINE0||!S.p[RACINE0];
  b.textContent=def?'':'↩︎ Revenir à '+NOM(P(RACINE0)||norm({}));b.style.display=def?'none':'';
- const cs=B('centre-sur');if(cs)cs.textContent=def?'':'Centré sur '+NOM(P(S.racine)||norm({}));}
+ const cs=B('centre-sur');if(cs)cs.textContent=def?'':'Centré sur '+NOM(P(S.racine)||norm({}));
+ const sc=B('s-cous');if(sc&&sc.classList.contains('on'))majCous();}
 function racine0(){S.racine=RACINE0;OUV={};VSIG='';first=true;rend();majRacine();
  if(B('s-carte').classList.contains('on'))majCarte();
  if(ouvert)fiche(ouvert)}
@@ -594,13 +595,28 @@ function majEph(){var w=B('ephwrap');if(!w)return;w.innerHTML='';ephPanneau(w)}
 
 /* ---------- onglet Cousins ---------- */
 let cousSel=0;
+/* ascendance de la personne centrale, pour filtrer les cousinages */
+let cousCacheId=null,cousCacheSet=null;
+function cousAsc(id){
+ if(cousCacheId===id&&cousCacheSet)return cousCacheSet;
+ const vu=new Set(),f=[id];
+ while(f.length){const x=f.pop();if(!x||vu.has(x))continue;vu.add(x);
+  const p=P(x);if(!p)continue;
+  if(p.pere&&p.pere.id)f.push(p.pere.id);
+  if(p.mere&&p.mere.id)f.push(p.mere.id)}
+ cousCacheId=id;cousCacheSet=vu;return vu}
+function cousVisibles(){
+ if(typeof COUSINS==='undefined')return [];
+ const a=cousAsc(S.racine);
+ return COUSINS.liste.filter(c=>!c.tete||a.has(c.tete))}
+
 function cousOrd(n){return n+(n===1?'\u1d49\u02b3':'\u1d49')}
 function cousDeg(c){const a=c.moi.length,b=c.eux.length;
  return {d:Math.min(a,b)-1,e:Math.abs(a-b),a:a,b:b}}
 function cousDe(n){return /^[aeiouyàâéèêëîïôöûüh]/i.test(String(n||''))?'d\u2019'+n:'de '+n}
 function cousPhrase(c){const g=cousDeg(c);
  let s='Cousins au '+cousOrd(g.d)+' degré \u2014 l\u2019ancêtre commun est à '+g.a+' générations '
-  +cousDe(typeof COUSINS!=='undefined'?COUSINS.qui:'toi')+' et '+g.b+(c.fem?' d\u2019elle':' de lui');
+  +cousDe(NOM(P(S.racine)||norm({}))||COUSINS.qui)+' et '+g.b+(c.fem?' d\u2019elle':' de lui');
  if(g.e)s+=' (écart de '+g.e+' génération'+(g.e>1?'s':'')+')';
  return s+'.'}
 function cousEch(s){return String(s==null?'':s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
@@ -609,10 +625,18 @@ function cousLigne(p){const nom=cousEch(p[0]);let d=cousEch(p[1]||'');
  return '<li><span class="nm">'+nom+'</span>'+(d?'<span class="dt">'+d+'</span>':'')+'</li>'}
 function majCous(){const w=B('couswrap');if(!w)return;
  if(typeof COUSINS==='undefined'){w.innerHTML='<div class="cous-in"><p class="cous-st">Aucun cousinage enregistré.</p></div>';return}
- const L=COUSINS.liste,qui=COUSINS.qui;
- let h='<div class="cous-in"><h1 class="cous-tt">Cousins célèbres</h1>'
-  +'<p class="cous-st">'+L.length+' personnalités avec lesquelles '+cousEch(qui)
-  +' partage un ancêtre, d\u2019après les cousinages Geneastar de Geneanet. Clique un nom pour voir la bio, l\u2019ancêtre commun et les deux descendances.</p><div class="cous-g">';
+ const tous=COUSINS.liste,L=cousVisibles(),cache=tous.length-L.length;
+ const qui=cousEch(NOM(P(S.racine)||norm({})))||cousEch(COUSINS.qui);
+ if(cousSel>=L.length)cousSel=0;
+ let h='<div class="cous-in"><h1 class="cous-tt">Cousins célèbres</h1>';
+ if(!L.length){h+='<p class="cous-st">Aucun des '+tous.length+' cousinages connus ne passe par '
+   +qui+'. Reviens sur '+cousEch(COUSINS.qui)+' dans « Arbre de » pour les voir tous.</p></div>';
+  w.innerHTML=h;return}
+ h+='<p class="cous-st">'+L.length+' personnalité'+(L.length>1?'s':'')+' avec '
+  +(L.length>1?'lesquelles ':'laquelle ')+qui+' partage un ancêtre, d\u2019après les cousinages '
+  +'Geneastar de Geneanet. Clique un nom pour voir la bio, l\u2019ancêtre commun et les deux descendances.'
+  +(cache?' <b>'+cache+' autre'+(cache>1?'s':'')+'</b> concerne'+(cache>1?'nt':'')
+    +' une branche dont '+qui+' ne descend pas.':'')+'</p><div class="cous-g">';
  L.forEach((c,i)=>{const g=cousDeg(c);
   h+='<button class="cous-c" data-i="'+i+'" aria-pressed="'+(i===cousSel)+'">'
    +'<b>'+cousEch(c.nom)+'</b><span class="m">'+cousEch(c.metier)+'</span>'
