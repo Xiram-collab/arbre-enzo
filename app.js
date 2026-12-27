@@ -149,13 +149,13 @@ function svgTxt(expo){
 
  /* ---- pastilles « frères et sœurs » sur les ancêtres ---- */
  const AV=Object.keys(LY.Y);
- AV.forEach(id=>{const f=fratrieDe(id);if(!f.length||id===S.racine)return;
+ if(!SEUL)AV.forEach(id=>{const f=fratrieDe(id);if(!f.length||id===S.racine)return;
   const c=coul(id),bx=X(id)+W/2-30,by=YY(id)+H/2-11;
   o.push('<g class="fx" data-fx="'+E(id)+'" style="cursor:pointer">'
    +'<rect x="'+(bx-24)+'" y="'+(by-12)+'" width="54" height="24" rx="12" fill="'+c+'"/>'
    +'<text x="'+(bx+3)+'" y="'+(by+5)+'" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">'
    +(FRA===id?'\u2212':'+')+f.length+'</text></g>')});
- if(FRA&&LY.Y[FRA]!=null){const f=fratrieDe(FRA);
+ if(!SEUL&&FRA&&LY.Y[FRA]!=null){const f=fratrieDe(FRA);
   if(f.length){const c=coul(FRA),LH=30,PW=330,n=Math.min(f.length,18);
    const px=X(FRA)-PW/2,py=YY(FRA)+H/2+26,ph=LH*n+46+(f.length>n?24:0);
    o.push('<path class="ln sb" stroke="'+c+'" d="M'+X(FRA)+' '+(YY(FRA)+H/2)+' V'+py+'"/>');
