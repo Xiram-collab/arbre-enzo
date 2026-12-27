@@ -1364,8 +1364,6 @@ function ephPanneau(side){
   bt3.textContent='Toutes les familles';
   bt3.onclick=function(){MFIL.clear();majEph()};fam.appendChild(bt3)}
  box.appendChild(fam);
- ephEncadre(box);
- ephBlocChiffres(box);
  /* la liste */
  var tl=document.createElement('p');tl.className='lab';tl.textContent='Les événements';
  box.appendChild(tl);
@@ -1404,6 +1402,13 @@ function ephPanneau(side){
  if(!evts.length){var v=document.createElement('p');v.className='onote';
   v.textContent='Personne dans ce cadre n\u2019a de date au jour pr\u00e8s pour cette p\u00e9riode. '+
    'Beaucoup d\u2019anc\u00eatres anciens n\u2019ont qu\u2019une ann\u00e9e.';box.appendChild(v)}
+ var cote=document.createElement('aside');cote.className='eph-cote';
+ ephEncadre(cote);ephBlocChiffres(cote);
+ if(cote.childNodes.length){
+  var grille=document.createElement('div');grille.className='eph-grid';
+  var cent=document.createElement('div');cent.className='eph-main';
+  while(box.firstChild)cent.appendChild(box.firstChild);
+  grille.appendChild(cent);grille.appendChild(cote);box.appendChild(grille)}
  side.appendChild(box)}
 
 var MFIL=new Set();
