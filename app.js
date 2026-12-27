@@ -483,6 +483,29 @@ async function flush(){if(lecture){dirty.clear();return}
  catch(e){etat('Non enregistré — '+(e&&e.code||'erreur'),'err')}}
 async function supprime(id){if(lecture)return;if(!db){flushLocal();return}try{await db.doc('people/'+id).delete();etat('Enregistré ✓','ok')}catch(e){}}
 
+
+/* ---------- mode éditeur ---------- */
+var EDCLE='mode-editeur';
+function edLu(){try{return localStorage.getItem(EDCLE)==='1'}catch(e){return false}}
+function edMaj(){var b=B('edit-b');if(!b)return;
+ b.classList.toggle('on',!lecture);
+ b.textContent=lecture?'\u270e Mode \u00e9diteur':'\u270e \u00c9dition activ\u00e9e';
+ b.title=lecture?'Modifier l\u2019arbre':'Tu peux modifier l\u2019arbre. Clique pour revenir en lecture.'}
+function edEntre(){lecture=false;try{localStorage.setItem(EDCLE,'1')}catch(e){}
+ edMaj();if(ouvert)fiche(ouvert);etat('Mode \u00e9diteur \u2014 enregistr\u00e9 sur cet appareil','w')}
+function edSort(){lecture=true;try{localStorage.setItem(EDCLE,'0')}catch(e){}
+ edMaj();if(ouvert)fiche(ouvert);etat('','')}
+function edRaz(){try{localStorage.removeItem(LS);localStorage.removeItem(EDCLE)}catch(e){}
+ location.reload()}
+(function(){var b=B('edit-b'),d=B('edm');if(!b||!d)return;
+ b.onclick=function(){if(!lecture){edSort();return}d.hidden=false};
+ var g=B('ed-go');if(g)g.onclick=function(){d.hidden=true;edEntre()};
+ var n=B('ed-no');if(n)n.onclick=function(){d.hidden=true};
+ var r=B('ed-raz');if(r)r.onclick=edRaz;
+ d.addEventListener('click',function(e){if(e.target===d)d.hidden=true});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!d.hidden)d.hidden=true});
+ edMaj()})();
+
 /* ---------- site : donnees figees, consultation seule ---------- */
 etat('','');
 let tTimeout=null;
@@ -491,6 +514,13 @@ let tTimeout=null;
  if(typeof BASE!=='undefined'){const n={};
   Object.keys(BASE).forEach(i=>n[i]=norm(Object.assign({id:i},BASE[i])));
   S.p=n;S.src='site'}
+ try{var sv=localStorage.getItem(LS);
+  if(sv&&localStorage.getItem(EDCLE)==='1'){var o=JSON.parse(sv);
+   if(o&&o.p&&Object.keys(o.p).length){const m={};
+    Object.keys(o.p).forEach(i=>m[i]=norm(Object.assign({id:i},o.p[i])));
+    S.p=m;S.src='local'}}}catch(e){}
+ if(edLu())lecture=false;
+ edMaj();
  majRacine();rend();
 })();
 if(false){

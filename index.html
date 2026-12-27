@@ -563,9 +563,33 @@ body.plein #hint{display:none}
 .seg2 button:hover{opacity:.95}
 #vseg{display:flex;margin:0 0 9px}
 #vseg button{flex:1;text-align:center}
+
+/* ---- mode éditeur ---- */
+#edit-b{margin-left:auto;border-color:var(--rule);color:var(--soft);background:#fff}
+#edit-b:hover{border-color:var(--ink);color:var(--ink)}
+#edit-b.on{background:#7a4b16;border-color:#7a4b16;color:#fff}
+header nav{margin-left:12px !important}
+#edm{position:fixed;inset:0;z-index:999;background:#241d14cc;display:flex;align-items:center;
+ justify-content:center;padding:18px}
+#edm[hidden]{display:none}
+.edbx{background:var(--pap);border:2px solid var(--ink);border-radius:16px;max-width:520px;width:100%;
+ padding:24px 22px 18px;box-shadow:0 10px 40px #0006;max-height:88vh;overflow:auto}
+.edbx h2{font:800 25px/1.15 "Iowan Old Style",Georgia,serif;margin:0 0 10px}
+.edbx p{margin:0 0 12px;line-height:1.55;font-size:15px}
+.edbx ul{margin:0 0 14px;padding-left:20px;line-height:1.55;font-size:15px}
+.edbx .av{background:#fdf4e3;border:1px solid #e3cf9f;border-radius:10px;padding:12px 14px;
+ font-size:14.5px;line-height:1.5;margin-bottom:16px}
+.edbx .av b{color:#7a4b16}
+.edrow{display:flex;gap:10px;flex-wrap:wrap}
+.edrow button{flex:1;min-width:150px;border:2px solid var(--ink);background:#fff;border-radius:10px;
+ padding:11px 14px;font:800 14.5px system-ui;cursor:pointer;color:var(--ink)}
+.edrow button.go{background:var(--ink);color:var(--pap)}
+.edrow button:hover{opacity:.9}
+#edm .quit{display:block;width:100%;margin-top:10px;border:0;background:none;color:var(--soft);
+ font:600 13.5px system-ui;text-decoration:underline;cursor:pointer;padding:8px}
 </style></head><body>
 <header><div class="top"><h1>L'arbre d'Enzo Boiteau</h1>
-<nav><button id="n-arbre" aria-pressed="true">Arbre</button><button id="n-carte" aria-pressed="false">Carte</button><button id="n-eph" aria-pressed="false">Éphéméride</button><button id="n-cous" aria-pressed="false">Cousins</button></nav></div>
+<button id="edit-b" class="mini">✎ Mode éditeur</button><nav><button id="n-arbre" aria-pressed="true">Arbre</button><button id="n-carte" aria-pressed="false">Carte</button><button id="n-eph" aria-pressed="false">Éphéméride</button><button id="n-cous" aria-pressed="false">Cousins</button></nav></div>
 <p id="sub"><span id="cpt"></span><label class="vl">Arbre de</label><select id="vue" class="mini"></select><span class="pop" id="pop-vu"><button class="gh mini" id="vub">…</button><span class="menu wide"><span class="seg2" id="vseg"><button id="vs-tout" aria-pressed="true">Tout l’arbre</button><button id="vs-anc" aria-pressed="false">Ancêtres directs</button></span><input id="vq" type="search" placeholder="Tape un nom…" autocomplete="off"><span class="res" id="vres"></span></span></span><button id="racine" class="mini" style="display:none"></button><button id="qui-b" class="mini">Qui es-tu ?</button><span id="etat"></span></p></header>
 <main>
  <section id="s-arbre" class="on">
@@ -603,15 +627,33 @@ body.plein #hint{display:none}
 <div class="qres" id="qres"></div>
 <button id="qnon">Je n’ai pas mon nom dans l’arbre</button>
 </div></div>
+<div id="edm" hidden><div class="edbx">
+<h2>Entrer en mode éditeur&nbsp;?</h2>
+<p>Le mode éditeur déverrouille la modification de l’arbre. Tu pourras&nbsp;:</p>
+<ul>
+<li>corriger une date, un lieu, un métier, une note sur n’importe qui&nbsp;;</li>
+<li>ajouter un père, une mère, un conjoint, un enfant, un frère ou une sœur&nbsp;;</li>
+<li>supprimer une fiche.</li>
+</ul>
+<div class="av"><b>Tes modifications restent sur cet appareil.</b> Ce site est une page fixe&nbsp;:
+rien de ce que tu changes ici n’est envoyé ailleurs et personne d’autre ne le verra.
+Pour que tes ajouts rejoignent l’arbre publié, utilise <b>Partager → Fichier GEDCOM</b>
+en bas de l’onglet Arbre, et transmets le fichier.</div>
+<div class="edrow">
+<button id="ed-go" class="go">Entrer en mode éditeur</button>
+<button id="ed-no">Rester en lecture</button>
+</div>
+<button id="ed-raz" class="quit">Effacer mes modifications et repartir de l’arbre publié</button>
+</div></div>
 <script src="leaflet.js"></script>
 <script src="dep.js"></script>
 <script src="euro.js"></script>
 <script src="data.js"></script>
-<script src="base.js?v=1798387684"></script>
+<script src="base.js?v=1798387946"></script>
 <script src="communes.js?v=1798316781"></script>
 <script defer src="monde.js"></script>
 <script src="jspdf.js"></script>
 <script src="svg2pdf.js"></script>
 <script src="cousins.js"></script>
-<script src="app.js?v=1798387684"></script>
+<script src="app.js?v=1798387946"></script>
 </body></html>
