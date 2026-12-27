@@ -258,7 +258,7 @@ function majLgt(){const t=B('lgt');if(!t)return;const c=stage.dataset.only;
  const i=+c.slice(1),g=GPS8()[i];
  t.innerHTML='<span class="dot" style="background:'+COL[i]+';margin-right:6px"></span>'+E(brNom(g))+' \u25be';
  t.style.color=COL[i]}
-function hors(){const h=B('hors');if(!h)return;
+function hors(){const h=B('hors');if(!h)return;h.style.display='none';if(1)return;
  if(SEUL||!LY.hors.length){h.style.display='none';return}
  h.style.display='';h.innerHTML='<b>Non rattachés :</b> ';
  LY.hors.forEach(id=>{const a=document.createElement('button');a.className='lnk';a.textContent=NOM(P(id));
