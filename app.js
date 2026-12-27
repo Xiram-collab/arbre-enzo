@@ -73,6 +73,20 @@ function bidx(i,d){const b=LY.BR[i];if(b!=null&&b>=0)return b;
  const k=snorm(p.nom);return k?BRNOM.indexOf(k):-1}
 const coul=i=>{const j=bidx(i);return j>=0?COL[j]:SOUCHE};
 const bcl=i=>{const j=bidx(i);return j>=0?' b'+j:''};
+
+/* ---------- fratrie dépliable sur un ancêtre ---------- */
+let FRA=null;
+function fratrieDe(id){const p=P(id);if(!p)return [];
+ const pe=p.pere&&p.pere.id,me=p.mere&&p.mere.id;
+ if(!pe&&!me)return [];
+ return Object.keys(S.p).filter(function(k){if(k===id)return false;
+  if(LY.Y&&LY.Y[k]!=null)return false;
+  const q=P(k);if(!q)return false;
+  const a=q.pere&&q.pere.id,b=q.mere&&q.mere.id;
+  return (pe&&a===pe)||(me&&b===me)})
+ .sort(function(a,b){return (AN2(P(a).nais.d)||'9999').localeCompare(AN2(P(b).nais.d)||'9999')})}
+function fraBascule(id){FRA=(FRA===id?null:id);first=false;rend({stable:true})}
+
 function brNom(gid){const g=P(gid);if(!g)return '';return g.nom||NOM(g)}
 const X=i=>PAD+(LY.G[i]||0)*COLW+W/2, YY=i=>TOP+LY.Y[i]-ROW/2;
 
@@ -132,6 +146,32 @@ function svgTxt(expo){
    o.push(carte(bx,yy,P(id),id,true))});
   o.push('<text class="sibl" fill="'+CS+'" transform="translate('+(bx-W/2-36)+' '+((by+Y0+(LY.fr.length-1)*ST)/2)+') rotate(-90)">frères et sœurs</text>')}
  Object.keys(LY.Y).forEach(id=>{const p=P(id);if(p)o.push(carte(X(id),YY(id),p,id,false))});
+
+ /* ---- pastilles « frères et sœurs » sur les ancêtres ---- */
+ const AV=Object.keys(LY.Y);
+ AV.forEach(id=>{const f=fratrieDe(id);if(!f.length||id===S.racine)return;
+  const c=coul(id),bx=X(id)+W/2-30,by=YY(id)+H/2-11;
+  o.push('<g class="fx" data-fx="'+E(id)+'" style="cursor:pointer">'
+   +'<rect x="'+(bx-24)+'" y="'+(by-12)+'" width="54" height="24" rx="12" fill="'+c+'"/>'
+   +'<text x="'+(bx+3)+'" y="'+(by+5)+'" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">'
+   +(FRA===id?'\u2212':'+')+f.length+'</text></g>')});
+ if(FRA&&LY.Y[FRA]!=null){const f=fratrieDe(FRA);
+  if(f.length){const c=coul(FRA),LH=30,PW=330,n=Math.min(f.length,18);
+   const px=X(FRA)-PW/2,py=YY(FRA)+H/2+26,ph=LH*n+46+(f.length>n?24:0);
+   o.push('<path class="ln sb" stroke="'+c+'" d="M'+X(FRA)+' '+(YY(FRA)+H/2)+' V'+py+'"/>');
+   o.push('<rect x="'+(px+3)+'" y="'+(py+4)+'" width="'+PW+'" height="'+ph+'" rx="14" fill="#000" fill-opacity=".13"/>');
+   o.push('<rect x="'+px+'" y="'+py+'" width="'+PW+'" height="'+ph+'" rx="14" fill="#fff" stroke="'+c+'" stroke-width="2.5"/>');
+   o.push('<text x="'+(px+16)+'" y="'+(py+26)+'" font-size="13" font-weight="700" fill="'+c+'" letter-spacing=".6">'
+    +'FR\u00c8RES ET S\u0152URS</text>');
+   f.slice(0,n).forEach((s,k)=>{const q=P(s);if(!q)return;const yy=py+46+k*LH;
+    const an=[AN2(q.nais.d),AN2(q.dec.d)].filter(Boolean).join('\u2013');
+    o.push('<g class="fl" data-fl="'+E(s)+'" style="cursor:pointer">'
+     +'<rect x="'+(px+8)+'" y="'+(yy-19)+'" width="'+(PW-16)+'" height="26" rx="7" fill="#fff"/>'
+     +'<circle cx="'+(px+20)+'" cy="'+(yy-6)+'" r="4" fill="'+c+'"/>'
+     +'<text x="'+(px+34)+'" y="'+(yy-1)+'" font-size="15">'+E(NOM(q))
+     +(an?'  <tspan font-size="13" fill="#6f6454">'+E(an)+'</tspan>':'')+'</text></g>')});
+   if(f.length>n)o.push('<text x="'+(px+34)+'" y="'+(py+46+n*LH+6)+'" font-size="13" fill="#6f6454">\u2026 et '
+    +(f.length-n)+' autres</text>')}}
  return o.join('')}
 
 /* ---------- affichage ---------- */
@@ -167,6 +207,8 @@ function rend(opt){opt=opt||{};
  poseSvg('<svg id="t" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+LY.w+' '+LY.h+
   '" width="'+Math.round(LY.w*ks)+'" height="'+Math.round(LY.h*ks)+'">'+_b+'</svg>');
  stage.querySelectorAll('.c').forEach(g=>g.addEventListener('click',()=>fiche(g.dataset.id)));
+ stage.querySelectorAll('.fx').forEach(g=>g.addEventListener('click',e=>{e.stopPropagation();fraBascule(g.dataset.fx)}));
+ stage.querySelectorAll('.fl').forEach(g=>g.addEventListener('click',e=>{e.stopPropagation();fiche(g.dataset.fl)}));
  if(anc2&&LY.Y[anc2.id]!=null){const q=_POS(anc2.id);tx=anc2.sx-q[0]*k;ty=anc2.sy-q[1]*k;draw()}
  else if(anc){tx=anc[0]-_AX()*k;ty=anc[1]-_AY()*k;draw()}
  else if(first){first=false;vueDepart()}else draw();
@@ -212,6 +254,10 @@ const up=e=>{if(MODE==='cone')return;PT.delete(e.pointerId);
  if(!moved&&e.timeStamp-t0<400){
   if(document.body.classList.contains('plein')){plein(false);return}
   const el=document.elementFromPoint(e.clientX,e.clientY);
+  const fx=el&&el.closest&&el.closest('.fx');
+  if(fx){fraBascule(fx.dataset.fx);return}
+  const fl=el&&el.closest&&el.closest('.fl');
+  if(fl){fiche(fl.dataset.fl);return}
   const g=el&&el.closest&&el.closest('.c');
   if(g&&g.dataset.id)fiche(g.dataset.id)}}};
 vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',up);
