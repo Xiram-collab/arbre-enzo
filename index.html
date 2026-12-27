@@ -520,10 +520,32 @@ body.plein #hint{display:none}
 .cous-note{margin-top:20px;border-left:3px solid #c9a13c;padding:2px 0 2px 14px;line-height:1.55;max-width:72ch}
 .cous-note .k{font:700 11.5px/1 system-ui;letter-spacing:.7px;text-transform:uppercase;color:#a3762b;display:block;margin-bottom:6px}
 .cous-deg{margin-top:18px;color:var(--soft);font-size:13.5px;border-top:1px solid var(--rule);padding-top:13px}
+
+/* ---- Qui es-tu ? ---- */
+#qui{position:fixed;inset:0;z-index:999;background:#241d14cc;display:flex;align-items:center;
+ justify-content:center;padding:18px}
+#qui[hidden]{display:none}
+.qbx{background:var(--pap);border:2px solid var(--ink);border-radius:16px;max-width:460px;width:100%;
+ max-height:86vh;display:flex;flex-direction:column;padding:22px 20px 18px;box-shadow:0 10px 40px #0006}
+.qbx h2{font:800 25px/1.15 "Iowan Old Style",Georgia,serif;margin:0 0 7px}
+.qbx p{margin:0 0 15px;color:var(--soft);font-size:14.5px;line-height:1.5}
+#qq{width:100%;font:16px system-ui;padding:11px 13px;border:2px solid var(--rule);border-radius:10px;
+ background:#fff;color:var(--ink)}
+#qq:focus{outline:none;border-color:var(--ink)}
+.qres{flex:1;min-height:0;overflow:auto;margin:12px 0 4px}
+.qres .r{display:block;width:100%;text-align:left;border:1px solid var(--rule);background:#fff;
+ border-radius:9px;padding:9px 11px;margin-bottom:7px;cursor:pointer;font:inherit;color:inherit}
+.qres .r:hover{border-color:var(--ink);background:#fffdf7}
+.qres .r b{font:700 15.5px/1.25 "Iowan Old Style",Georgia,serif}
+.qres .r i{font-style:normal;color:var(--soft);font-size:12.5px}
+.qres .nope{color:var(--soft);font-size:13.5px;padding:7px 2px}
+#qnon{display:block;width:100%;margin-top:8px;border:0;background:none;color:var(--soft);
+ font:600 14px system-ui;text-decoration:underline;cursor:pointer;padding:9px}
+#qnon:hover{color:var(--ink)}
 </style></head><body>
 <header><div class="top"><h1>L'arbre d'Enzo Boiteau</h1>
 <nav><button id="n-arbre" aria-pressed="true">Arbre</button><button id="n-carte" aria-pressed="false">Carte</button><button id="n-eph" aria-pressed="false">Éphéméride</button><button id="n-cous" aria-pressed="false">Cousins</button></nav></div>
-<p id="sub"><span id="cpt"></span><label for="vue" class="vl">Arbre de</label><select id="vue" class="mini"></select><button id="racine" class="mini" style="display:none"></button><span id="etat"></span></p></header>
+<p id="sub"><span id="cpt"></span><label for="vue" class="vl">Arbre de</label><select id="vue" class="mini"></select><button id="racine" class="mini" style="display:none"></button><button id="qui-b" class="mini">Qui es-tu ?</button><span id="etat"></span></p></header>
 <main>
  <section id="s-arbre" class="on">
   <div id="vp"><div id="stage"></div>
@@ -534,7 +556,7 @@ body.plein #hint{display:none}
    <div class="grp"><span class="lab">Vue</span><div class="seg" id="modes"></div></div>
    <div class="grp"><span class="lab">Générations</span><div id="prof"><button id="gen-moins" aria-label="Moins de générations">–</button><input type="range" id="gen" min="2" max="15" step="1" value="5" aria-label="Nombre de générations"><b class="pz" id="genv">5</b><button id="gen-plus" aria-label="Plus de générations">+</button><button id="gen-tout">Tout</button><b class="pz" id="genn"></b></div></div>
    <div class="grp push">
-    <div class="pop" id="pop-ct"><button class="gh" id="ctt">⌖ Centrer sur…</button><div class="menu wide"><input id="cq" type="search" placeholder="Tape un nom…" autocomplete="off"><div class="res" id="cres"></div></div></div>
+    <div class="pop" id="pop-ct"><button class="gh" id="ctt">⌖ Centrer sur…</button><div class="menu wide"><input id="cq" type="search" placeholder="Tape un nom…" autocomplete="off"><div class="res" id="cres"></div></div></div><div class="pop" id="pop-rc"><button class="gh" id="rct">◌ Rechercher un ancêtre</button><div class="menu wide"><input id="rq" type="search" placeholder="Nom ou premières lettres…" autocomplete="off"><div class="res" id="rres"></div></div></div>
     <div class="pop" id="pop-lg"><button class="gh" id="lgt">Familles ▾</button><div class="menu"><div class="lg" id="lg"></div></div></div>
     <div class="pop" id="pop-ex"><button class="gh" id="ext">Partager ▾</button><div class="menu"><button id="dl-png">Image de l’arbre (PNG)</button><button id="dl-svg">Image de l’arbre (SVG)</button><button id="dl-ged">Fichier GEDCOM</button></div></div>
    </div>
@@ -553,6 +575,13 @@ body.plein #hint{display:none}
 <div id="ov"><div id="ovbar"><b>Image de l'arbre</b><span id="ov-q"></span>
   <button id="ov-pdf">Télécharger en PDF</button><button id="ov-png">Image PNG</button><button id="ov-dl">Fichier vectoriel (SVG)</button><button id="ov-pr">Imprimer</button><button id="ov-x">Fermer</button></div><div id="ovc"></div></div>
 </main>
+<div id="qui" hidden><div class="qbx">
+<h2>Qui es-tu&nbsp;?</h2>
+<p>Choisis ton nom&nbsp;: l’arbre s’ouvrira sur toi et ta famille se remplira autour.</p>
+<input id="qq" type="search" placeholder="Tape ton prénom ou ton nom…" autocomplete="off">
+<div class="qres" id="qres"></div>
+<button id="qnon">Je n’ai pas mon nom dans l’arbre</button>
+</div></div>
 <script src="leaflet.js"></script>
 <script src="dep.js"></script>
 <script src="euro.js"></script>

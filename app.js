@@ -593,6 +593,75 @@ B('n-cous').onclick=()=>onglet('cous');
 function majEph(){var w=B('ephwrap');if(!w)return;w.innerHTML='';ephPanneau(w)}
 
 
+
+/* ---------- aller vers quelqu'un dans l'arbre ---------- */
+function viser(id){if(!id||!P(id))return;
+ if(!B('s-arbre').classList.contains('on'))onglet('arbre');
+ if(!LY.Y||LY.Y[id]==null){centreSur(id);setTimeout(function(){fiche(id)},60);return}
+ var r=vp.getBoundingClientRect();if(!r.width){fiche(id);return}
+ var q=_POS(id);k=Math.max(k,.55);
+ tx=r.width*.42-q[0]*k;ty=r.height*.5-q[1]*k;draw();net();fiche(id)}
+
+/* ---------- moteur de recherche partagé ---------- */
+function cherche(q){var s=String(q||'').toLowerCase()
+  .normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+ if(!s)return null;
+ var mots=s.split(/\s+/).filter(Boolean),out=[];
+ Object.keys(S.p).forEach(function(id){var p=P(id);if(!p)return;
+  var nom=((p.prenom||'')+' '+(p.nom||'')).toLowerCase()
+   .normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  if(!mots.every(function(m){return nom.indexOf(m)>=0}))return;
+  var deb=nom.split(/\s+/).some(function(w){return w.indexOf(mots[0])===0});
+  out.push({id:id,p:p,sc:(deb?0:1)+(LY.Y&&LY.Y[id]!=null?0:.5)})});
+ out.sort(function(a,b){return a.sc-b.sc||
+  ((a.p.nom||'')+(a.p.prenom||'')).localeCompare((b.p.nom||'')+(b.p.prenom||''))});
+ return out}
+function cherRend(box,q,agir,vide){box.innerHTML='';
+ var out=cherche(q);
+ if(out===null){box.innerHTML='<div class="nope">'+vide+'</div>';return}
+ if(!out.length){box.innerHTML='<div class="nope">Personne de ce nom dans l\u2019arbre.</div>';return}
+ out.slice(0,40).forEach(function(o){var b=document.createElement('button');b.className='r';
+  var an=[AN2(o.p.nais.d),AN2(o.p.dec.d)].filter(Boolean).join('\u2013');
+  b.innerHTML='<b>'+E(o.p.prenom||'?')+' '+E((o.p.nom||'').toUpperCase())+'</b>'+
+   (an?' <i>'+E(an)+'</i>':'')+(o.p.nais.l?'<br><i>'+E(o.p.nais.l)+'</i>':'');
+  b.onclick=function(){agir(o.id)};box.appendChild(b)});
+ if(out.length>40){var d=document.createElement('div');d.className='nope';
+  d.textContent='\u2026 et '+(out.length-40)+' autres. Pr\u00e9cise le nom.';box.appendChild(d)}}
+
+/* ---------- rechercher un ancêtre (sans changer la racine) ---------- */
+function rcRes(q){var box=B('rres');if(!box)return;
+ cherRend(box,q,function(id){var w=B('pop-rc');if(w)w.classList.remove('on');
+  B('rq').value='';viser(id)},'Tape les premi\u00e8res lettres d\u2019un pr\u00e9nom ou d\u2019un nom.')}
+(function(){var q=B('rq');if(!q)return;
+ q.addEventListener('input',function(){rcRes(q.value)});
+ q.addEventListener('click',function(e){e.stopPropagation()});
+ q.addEventListener('keydown',function(e){e.stopPropagation();
+  if(e.key==='Enter'){var r=B('rres').querySelector('.r');if(r)r.click()}
+  if(e.key==='Escape'){var w=B('pop-rc');if(w)w.classList.remove('on')}});
+ var t=B('rct');if(t)t.addEventListener('click',function(){
+  setTimeout(function(){if(B('pop-rc').classList.contains('on')){q.focus();rcRes(q.value)}},30)})})();
+
+/* ---------- « Qui es-tu ? » ---------- */
+var QCLE='qui-suis-je';
+function qLire(){try{return localStorage.getItem(QCLE)}catch(e){return null}}
+function qEcrire(v){try{localStorage.setItem(QCLE,v)}catch(e){}}
+function qRes(q){var box=B('qres');if(!box)return;
+ cherRend(box,q,function(id){qEcrire(id);qFerme();centreSur(id)},
+  'Commence \u00e0 taper, les noms appara\u00eetront ici.')}
+function qOuvre(){var d=B('qui');if(!d)return;d.hidden=false;
+ var q=B('qq');if(q){q.value='';qRes('');setTimeout(function(){q.focus()},60)}}
+function qFerme(){var d=B('qui');if(d)d.hidden=true}
+(function(){var d=B('qui');if(!d)return;
+ var q=B('qq');if(q)q.addEventListener('input',function(){qRes(q.value)});
+ function qNon(){qEcrire('non');qFerme();racine0()}
+ var n=B('qnon');if(n)n.onclick=qNon;
+ d.addEventListener('click',function(e){if(e.target===d)qNon()});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!d.hidden)qNon()});
+ var b=B('qui-b');if(b)b.onclick=qOuvre;
+ var v=qLire();
+ if(!v)setTimeout(qOuvre,700);
+ else if(v!=='non'&&P(v))setTimeout(function(){centreSur(v)},200)})();
+
 /* ---------- onglet Cousins ---------- */
 let cousSel=0;
 /* ascendance de la personne centrale, pour filtrer les cousinages */
@@ -1596,7 +1665,7 @@ function pop(id){var w=B(id);if(!w)return;var b=w.querySelector('.gh');
 (function(){var z=B('zc');if(!z)return;
  ['pointerdown','pointermove','pointerup','wheel','touchstart'].forEach(function(ev){
   z.addEventListener(ev,function(e){e.stopPropagation()},false)})})();
-pop('pop-lg');pop('pop-ex');pop('pop-ct');
+pop('pop-lg');pop('pop-ex');pop('pop-ct');pop('pop-rc');
 
 /* ---------- centrer sur quelqu'un ---------- */
 function ctRes(q){var box=B('cres');if(!box)return;box.innerHTML='';
