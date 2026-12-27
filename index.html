@@ -597,6 +597,14 @@ input.rch:focus{outline:none;border-color:var(--ink)}
  border:1px solid var(--rule);background:#fff;margin-bottom:5px;cursor:pointer;font:13.5px system-ui;color:var(--ink)}
 .rch-res .lnk:hover{border-color:var(--ink);background:#fffdf6}
 .rch-res .note{display:block;padding:5px 2px;color:var(--soft);font-size:13px}
+
+/* ---- fiche d'une personne tout juste créée : au centre de l'écran ---- */
+#dz.neuve{position:fixed;top:50%;left:50%;right:auto;bottom:auto;
+ transform:translate(-50%,-50%) !important;width:min(92vw,470px);max-height:86vh;
+ border:2px solid var(--ink);border-left:2px solid var(--ink);border-radius:16px;
+ box-shadow:0 18px 60px #00000055;padding:16px 18px 24px}
+#voile{position:fixed;inset:0;background:#241d14aa;z-index:599}
+#voile[hidden]{display:none}
 </style></head><body>
 <header><div class="top"><h1>L'arbre d'Enzo Boiteau</h1>
 <button id="edit-b" class="mini">✎ Mode éditeur</button><nav><button id="n-arbre" aria-pressed="true">Arbre</button><button id="n-carte" aria-pressed="false">Carte</button><button id="n-eph" aria-pressed="false">Éphéméride</button><button id="n-cous" aria-pressed="false">Cousins</button></nav></div>
@@ -623,7 +631,7 @@ input.rch:focus{outline:none;border-color:var(--ink)}
   <div id="mapwrap"><div id="side"></div><div id="map"><div id="warn"></div><div id="mhint"></div><button id="burger">Lieux</button></div></div>
   <div class="bar" id="tbar"><b id="anlab">Toutes les époques</b><input type="range" id="an" step="1" aria-label="Année"><div class="ctl"><button id="an-play">▶ Animer</button><button id="an-tout">Tout</button></div></div>
  </section>
- <aside id="dz"><div id="fc"></div><button id="fermer" style="display:none"></button></aside>
+ <div id="voile" hidden></div><aside id="dz"><div id="fc"></div><button id="fermer" style="display:none"></button></aside>
 <div id="ovt"><div class="bx"><div class="hd"><b id="ovt-n"></b><button id="ovt-x" title="Fermer">✕</button></div>
  <p id="ovt-d"></p><textarea id="ovt-t" readonly spellcheck="false"></textarea>
  <button id="ovt-c" class="cp">Tout copier</button></div></div>
@@ -659,11 +667,11 @@ en bas de l’onglet Arbre, et transmets le fichier.</div>
 <script src="dep.js"></script>
 <script src="euro.js"></script>
 <script src="data.js"></script>
-<script src="base.js?v=1798389967"></script>
+<script src="base.js?v=1798390269"></script>
 <script src="communes.js?v=1798316781"></script>
 <script defer src="monde.js"></script>
 <script src="jspdf.js"></script>
 <script src="svg2pdf.js"></script>
 <script src="cousins.js"></script>
-<script src="app.js?v=1798389967"></script>
+<script src="app.js?v=1798390269"></script>
 </body></html>

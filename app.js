@@ -331,7 +331,11 @@ function rchMonte(qid,rid,excl,action){
   if(l.length>12){var n=document.createElement('i');n.className='note';
    n.textContent='\u2026 et '+(l.length-12)+' autres. Pr\u00e9cise le nom.';box.appendChild(n)}})}
 
-function ficheNeuve(n){fiche(n);
+
+function ficheCentre(on){var d=dz,v=B('voile');
+ if(d)d.classList.toggle('neuve',!!on);
+ if(v)v.hidden=!on}
+function ficheNeuve(n){fiche(n);ficheCentre(true);
  setTimeout(function(){try{
   if(dz&&dz.scrollTo)dz.scrollTo({top:0,behavior:'auto'});else if(dz)dz.scrollTop=0;
   if(fc)fc.scrollTop=0;
@@ -344,7 +348,7 @@ function opts(sel,excl){let o='<option value="">— inconnu —</option>';
  return o}
 function lieux(){const s=new Set();Object.values(S.p).forEach(p=>{if(p.nais.l)s.add(p.nais.l);if(p.dec.l)s.add(p.dec.l)});
  return [...s].sort().map(x=>'<option value="'+E(x)+'"></option>').join('')}
-function ferme(){ouvert=null;dz.classList.remove('on');document.body.classList.remove('fiche');rend()}
+function ferme(){ouvert=null;if(typeof ficheCentre==='function')ficheCentre(false);dz.classList.remove('on');document.body.classList.remove('fiche');rend()}
 /* --- liens descendants et fratrie, deduits des pointeurs parents --- */
 function enfantsDe(id){return Object.keys(S.p).filter(function(x){var q=P(x);
  return q&&(q.pere.id===id||q.mere.id===id)}).sort(function(a,b){
@@ -356,7 +360,7 @@ function fratrieDe(id){var p=P(id);if(!p)return [];var pe=p.pere.id,me=p.mere.id
   return (parseInt(AN2(P(a).nais.d),10)||9999)-(parseInt(AN2(P(b).nais.d),10)||9999)})}
 /* le role de parent que joue cette personne, et son conjoint eventuel */
 function roleParent(id){var p=P(id);return p.genre==='F'?'mere':'pere'}
-function fiche(id){const p=P(id);if(!p)return;ouvert=id;
+function fiche(id){const p=P(id);if(!p)return;if(ouvert!==id&&typeof ficheCentre==='function')ficheCentre(false);ouvert=id;
  const ro=lecture?' disabled':'';
  fc.innerHTML=
  '<div class="fh"><div><input id="f-pre" class="big" placeholder="Prénom" value="'+E(p.prenom)+'"'+ro+'>'+
