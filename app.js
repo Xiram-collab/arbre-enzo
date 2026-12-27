@@ -580,14 +580,64 @@ B('ov-dl').onclick=()=>telecharge('arbre-'+((P(S.racine)&&P(S.racine).nom)||'fam
 B('dl-ged').onclick=()=>telecharge('arbre-'+((P(S.racine)&&P(S.racine).nom)||'famille').toLowerCase()+'.ged',gedcom());
 
 /* ---------- onglets ---------- */
-function onglet(t){['arbre','carte','eph'].forEach(x=>{B('s-'+x).classList.toggle('on',x===t);
+function onglet(t){['arbre','carte','eph','cous'].forEach(x=>{B('s-'+x).classList.toggle('on',x===t);
  B('n-'+x).setAttribute('aria-pressed',String(x===t))});
  if(t==='carte'){majCarte();if(map)setTimeout(()=>map.invalidateSize(),60)}
  else if(t==='eph')majEph();
+ else if(t==='cous')majCous();
  else fit()}
 B('n-arbre').onclick=()=>onglet('arbre');B('n-carte').onclick=()=>onglet('carte');
 B('n-eph').onclick=()=>onglet('eph');
+B('n-cous').onclick=()=>onglet('cous');
 function majEph(){var w=B('ephwrap');if(!w)return;w.innerHTML='';ephPanneau(w)}
+
+
+/* ---------- onglet Cousins ---------- */
+let cousSel=0;
+function cousOrd(n){return n+(n===1?'\u1d49\u02b3':'\u1d49')}
+function cousDeg(c){const a=c.moi.length,b=c.eux.length;
+ return {d:Math.min(a,b)-1,e:Math.abs(a-b),a:a,b:b}}
+function cousDe(n){return /^[aeiouyàâéèêëîïôöûüh]/i.test(String(n||''))?'d\u2019'+n:'de '+n}
+function cousPhrase(c){const g=cousDeg(c);
+ let s='Cousins au '+cousOrd(g.d)+' degré \u2014 l\u2019ancêtre commun est à '+g.a+' générations '
+  +cousDe(typeof COUSINS!=='undefined'?COUSINS.qui:'toi')+' et '+g.b+(c.fem?' d\u2019elle':' de lui');
+ if(g.e)s+=' (écart de '+g.e+' génération'+(g.e>1?'s':'')+')';
+ return s+'.'}
+function cousEch(s){return String(s==null?'':s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function cousLigne(p){const nom=cousEch(p[0]);let d=cousEch(p[1]||'');
+ if(p[2])d+=(d?' \u00b7 ':'')+cousEch(p[2]);
+ return '<li><span class="nm">'+nom+'</span>'+(d?'<span class="dt">'+d+'</span>':'')+'</li>'}
+function majCous(){const w=B('couswrap');if(!w)return;
+ if(typeof COUSINS==='undefined'){w.innerHTML='<div class="cous-in"><p class="cous-st">Aucun cousinage enregistré.</p></div>';return}
+ const L=COUSINS.liste,qui=COUSINS.qui;
+ let h='<div class="cous-in"><h1 class="cous-tt">Cousins célèbres</h1>'
+  +'<p class="cous-st">'+L.length+' personnalités avec lesquelles '+cousEch(qui)
+  +' partage un ancêtre, d\u2019après les cousinages Geneastar de Geneanet. Clique un nom pour voir la bio, l\u2019ancêtre commun et les deux descendances.</p><div class="cous-g">';
+ L.forEach((c,i)=>{const g=cousDeg(c);
+  h+='<button class="cous-c" data-i="'+i+'" aria-pressed="'+(i===cousSel)+'">'
+   +'<b>'+cousEch(c.nom)+'</b><span class="m">'+cousEch(c.metier)+'</span>'
+   +'<span class="m">'+cousEch(c.vie)+'</span>'
+   +'<span class="d">'+cousOrd(g.d)+' degré</span></button>'});
+ h+='</div><div id="cous-p"></div></div>';
+ w.innerHTML=h;
+ w.querySelectorAll('.cous-c').forEach(b=>b.onclick=()=>{cousSel=+b.dataset.i;majCous();
+  const p=B('cous-p');if(p)p.scrollIntoView({behavior:'smooth',block:'start'})});
+ cousPanneau(L[cousSel])}
+function cousPanneau(c){const p=B('cous-p');if(!p||!c)return;
+ let h='<div class="cous-p"><h3>'+cousEch(c.nom)+'</h3>'
+  +'<p class="vie">'+cousEch(c.metier)+' \u00b7 '+cousEch(c.vie)+'</p>'
+  +'<p class="bio">'+cousEch(c.bio)+'</p>'
+  +'<div class="cous-anc"><span class="k">Ancêtre commun</span>'
+  +'<div class="n">'+cousEch(c.anc)+(c.conj?' <span style="color:#6b6257">\u00d7 '+cousEch(c.conj)+'</span>':'')+'</div>'
+  +'<div class="s">'+cousEch(c.per)+(c.lieu?' \u00b7 '+cousEch(c.lieu):'')+'</div></div>'
+  +'<div class="cous-cols">'
+  +'<div class="cous-col a"><h4>La lignée de '+cousEch(COUSINS.qui)+'</h4><ul class="cous-l">'
+  +c.moi.map(cousLigne).join('')+'</ul></div>'
+  +'<div class="cous-col b"><h4>La lignée de '+cousEch(c.nom.split(' ').slice(-1)[0])+'</h4><ul class="cous-l">'
+  +c.eux.map(cousLigne).join('')+'</ul></div></div>';
+ if(c.note)h+='<div class="cous-note"><span class="k">Le lien</span>'+cousEch(c.note)+'</div>';
+ h+='<p class="cous-deg">'+cousPhrase(c)+'</p></div>';
+ p.innerHTML=h}
 
 /* ---------- carte ---------- */
 const DEPN={};try{(DEP.features||[]).forEach(f=>{const q=f.properties||{};if(q.c)DEPN[q.c]=q.n})}catch(e){}
