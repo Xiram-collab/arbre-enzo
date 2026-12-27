@@ -313,6 +313,23 @@ function hors(){const h=B('hors');if(!h)return;h.style.display='none';if(1)retur
 /* ---------- fiche ---------- */
 const LIENS=[['bio','Biologique'],['adopt','Adoption'],['tuteur','Tutelle / famille d\'accueil']];
 const dz=B('dz'),fc=B('fc');
+
+/* ---------- rattacher quelqu'un par recherche ---------- */
+function rchMonte(qid,rid,excl,action){
+ var q=B(qid),box=B(rid);if(!q||!box)return;
+ q.addEventListener('input',function(){box.innerHTML='';
+  var s=String(q.value||'').trim();if(!s)return;
+  var out=cherche(s);
+  if(!out||!out.length){box.innerHTML='<i class="note">Personne de ce nom dans l\u2019arbre.</i>';return}
+  var l=out.filter(function(o){return o.id!==excl});
+  if(!l.length){box.innerHTML='<i class="note">Personne de ce nom dans l\u2019arbre.</i>';return}
+  l.slice(0,12).forEach(function(o){var b=document.createElement('button');b.className='lnk';
+   var an=[AN2(o.p.nais.d),AN2(o.p.dec.d)].filter(Boolean).join('\u2013');
+   b.textContent=NOM(o.p)+(an?' ('+an+')':'')+(o.p.nais.l?' \u00b7 '+o.p.nais.l:'');
+   b.onclick=function(){action(o.id)};box.appendChild(b)});
+  if(l.length>12){var n=document.createElement('i');n.className='note';
+   n.textContent='\u2026 et '+(l.length-12)+' autres. Pr\u00e9cise le nom.';box.appendChild(n)}})}
+
 function opts(sel,excl){let o='<option value="">— inconnu —</option>';
  Object.keys(S.p).sort((a,b)=>NOM(P(a)).localeCompare(NOM(P(b)))).forEach(i=>{if(i===excl)return;
   o+='<option value="'+E(i)+'"'+(i===sel?' selected':'')+'>'+E(NOM(P(i))+(AN2(P(i).nais.d)?' ('+AN2(P(i).nais.d)+')':''))+'</option>'});
@@ -356,14 +373,14 @@ function fiche(id){const p=P(id);if(!p)return;ouvert=id;
   '<label>Lien<select id="f-merel"'+ro+'>'+LIENS.map(l=>'<option value="'+l[0]+'"'+(p.mere.lien===l[0]?' selected':'')+'>'+l[1]+'</option>').join('')+'</select></label>'+
   '<button class="add" id="f-addm"'+ro+'>+ Créer la mère</button></fieldset>'+
  '<fieldset><legend>Conjoint(s)</legend><div id="f-conj"></div>'+
-  '<label>Ajouter<select id="f-addc"'+ro+'>'+opts('',id)+'</select></label>'+
+  '<label>Rattacher quelqu\'un<input id="f-qc" class="rch" placeholder="Tape les premi\u00e8res lettres\u2026"'+ro+'></label><div class="rch-res" id="f-rc"></div>'+
   '<button class="add" id="f-newc"'+ro+'>+ Créer un conjoint</button></fieldset>'+
  '<fieldset><legend>Enfants</legend><div id="f-enf"></div>'+
-  '<label>Rattacher quelqu\'un<select id="f-adde"'+ro+'>'+opts('',id)+'</select></label>'+
+  '<label>Rattacher quelqu\'un<input id="f-qe" class="rch" placeholder="Tape les premi\u00e8res lettres\u2026"'+ro+'></label><div class="rch-res" id="f-re"></div>'+
   '<button class="add" id="f-newe"'+ro+'>+ Créer un enfant</button></fieldset>'+
  '<fieldset><legend>Frères et sœurs</legend><div id="f-fra"></div>'+
   ((p.pere.id||p.mere.id)
-   ? '<label>Rattacher quelqu\'un<select id="f-addf"'+ro+'>'+opts('',id)+'</select></label>'+
+   ? '<label>Rattacher quelqu\'un<input id="f-qf" class="rch" placeholder="Tape les premi\u00e8res lettres\u2026"'+ro+'></label><div class="rch-res" id="f-rf"></div>'+
      '<button class="add" id="f-newf"'+ro+'>+ Créer un frère ou une sœur</button>'
    : '<i class="note">Ajoute d\'abord un père ou une mère : c\'est par les parents que se fait le lien.</i>')+
   '</fieldset>'+
@@ -399,11 +416,18 @@ function fiche(id){const p=P(id);if(!p)return;ouvert=id;
   L4.forEach(function(ci){var d=document.createElement('div');d.className='row';
    var a=document.createElement('button');a.className='lnk';
    var an=AN2(P(ci).nais.d);a.textContent=NOM(P(ci))+(an?' ('+an+')':'');
-   a.onclick=function(){fiche(ci)};d.appendChild(a);bf.appendChild(d)})})();
+   a.onclick=function(){fiche(ci)};d.appendChild(a);
+   if(!lecture){var x=document.createElement('button');x.className='x';x.textContent='\u2715';
+    x.title='D\u00e9tacher : enl\u00e8ve le lien de parent\u00e9, sans supprimer la personne';
+    x.onclick=function(){var q=P(id),f=P(ci);if(!q||!f)return;
+     if(q.pere.id&&f.pere.id===q.pere.id)f.pere.id=null;
+     if(q.mere.id&&f.mere.id===q.mere.id)f.mere.id=null;
+     sauve(ci);fiche(id)};d.appendChild(x)}
+   bf.appendChild(d)})})();
  /* consultation seule : on enleve ce qui sert a modifier plutot que de le griser */
  if(lecture){
   fc.querySelectorAll('.add').forEach(function(b){b.remove()});
-  ['f-sup','f-addc','f-adde','f-addf'].forEach(function(i){var e=B(i);
+  ['f-sup','f-qc','f-qe','f-qf'].forEach(function(i){var e=B(i);
    if(e){var l=e.closest('label');(l||e).remove()}});
   fc.querySelectorAll('fieldset').forEach(function(fs){
    var vide=!fs.querySelector('input,select,textarea,.row,.note');
@@ -428,7 +452,7 @@ function fiche(id){const p=P(id);if(!p)return;ouvert=id;
   B('f-decbloc').style.display=e.target.checked?'':'none';sauve(id)});
  ['pere','mere'].forEach(r=>{bind('f-'+r,(q,e)=>{q[r].id=e.target.value||null;sauve(id)});
   bind('f-'+r+'l',(q,e)=>{q[r].lien=e.target.value;sauve(id)})});
- const ac=B('f-addc');if(ac)ac.addEventListener('change',e=>{const v=e.target.value;if(!v)return;
+ rchMonte('f-qc','f-rc',id,function(v){
   const q=P(id);if(q.conj.indexOf(v)<0)q.conj.push(v);const o=P(v);if(o&&o.conj.indexOf(id)<0)o.conj.push(id);
   sauve(id);sauve(v);fiche(id)});
  const np=(role)=>{const q=P(id),n=nid();S.p[n]=norm({nom:q.nom});
@@ -445,15 +469,13 @@ function fiche(id){const p=P(id);if(!p)return;ouvert=id;
   sauve(cid)}
  const ne=B('f-newe');if(ne)ne.onclick=()=>{const q=P(id),n=nid();
   S.p[n]=norm({nom:q.nom});rattEnfant(n);sauve(n);fiche(n)};
- const ae=B('f-adde');if(ae)ae.addEventListener('change',e=>{const v=e.target.value;
-  if(!v||v===id)return;rattEnfant(v);fiche(id)});
+ rchMonte('f-qe','f-re',id,function(v){if(v===id)return;rattEnfant(v);fiche(id)});
  /* un frere ou une soeur : memes parents que moi */
  function rattFrere(fid){const q=P(id),f=P(fid);if(!f)return;
   if(q.pere.id)f.pere.id=q.pere.id;if(q.mere.id)f.mere.id=q.mere.id;sauve(fid)}
  const nf=B('f-newf');if(nf)nf.onclick=()=>{const q=P(id),n=nid();
   S.p[n]=norm({nom:q.nom});rattFrere(n);sauve(n);fiche(n)};
- const af=B('f-addf');if(af)af.addEventListener('change',e=>{const v=e.target.value;
-  if(!v||v===id)return;rattFrere(v);fiche(id)});
+ rchMonte('f-qf','f-rf',id,function(v){if(v===id)return;rattFrere(v);fiche(id)});
  const sp=B('f-sup');if(sp)sp.onclick=()=>{if(!confirm('Supprimer '+NOM(p)+' ? Les liens vers cette personne seront effacés.'))return;
   Object.keys(S.p).forEach(i=>{const q=S.p[i];if(q.pere.id===id)q.pere.id=null;if(q.mere.id===id)q.mere.id=null;
    if(q.conj.indexOf(id)>=0){q.conj=q.conj.filter(z=>z!==id);sauve(i)}});
