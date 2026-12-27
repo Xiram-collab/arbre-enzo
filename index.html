@@ -605,6 +605,12 @@ input.rch:focus{outline:none;border-color:var(--ink)}
  box-shadow:0 18px 60px #00000055;padding:16px 18px 24px}
 #voile{position:fixed;inset:0;background:#241d14aa;z-index:599}
 #voile[hidden]{display:none}
+
+/* ---- bouton de validation d'une fiche créée ---- */
+#f-ok{display:block;width:100%;margin:4px 0 12px;border:2px solid #1d6b3f;background:#1d7a46;
+ color:#fff;border-radius:11px;padding:13px 16px;font:800 15.5px system-ui;cursor:pointer}
+#f-ok:hover{background:#17623a}
+#dz:not(.neuve) #f-ok{display:none}
 </style></head><body>
 <header><div class="top"><h1>L'arbre d'Enzo Boiteau</h1>
 <button id="edit-b" class="mini">✎ Mode éditeur</button><nav><button id="n-arbre" aria-pressed="true">Arbre</button><button id="n-carte" aria-pressed="false">Carte</button><button id="n-eph" aria-pressed="false">Éphéméride</button><button id="n-cous" aria-pressed="false">Cousins</button></nav></div>
@@ -667,11 +673,11 @@ en bas de l’onglet Arbre, et transmets le fichier.</div>
 <script src="dep.js"></script>
 <script src="euro.js"></script>
 <script src="data.js"></script>
-<script src="base.js?v=1798390269"></script>
+<script src="base.js?v=1798390551"></script>
 <script src="communes.js?v=1798316781"></script>
 <script defer src="monde.js"></script>
 <script src="jspdf.js"></script>
 <script src="svg2pdf.js"></script>
 <script src="cousins.js"></script>
-<script src="app.js?v=1798390269"></script>
+<script src="app.js?v=1798390551"></script>
 </body></html>

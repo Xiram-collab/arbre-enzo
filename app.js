@@ -332,10 +332,19 @@ function rchMonte(qid,rid,excl,action){
    n.textContent='\u2026 et '+(l.length-12)+' autres. Pr\u00e9cise le nom.';box.appendChild(n)}})}
 
 
+
+function ficheOkMonte(){
+ var bas=fc&&fc.querySelector('.fbas');if(!bas||B('f-ok'))return;
+ var b=document.createElement('button');b.id='f-ok';
+ b.textContent='\u2713 Cr\u00e9er la fiche';
+ b.onclick=function(){var e=B('f-pre');
+  if(e&&!e.value.trim()){e.focus();etat('Donne au moins un pr\u00e9nom','w');return}
+  flush();ficheCentre(false);ferme();etat('Fiche cr\u00e9\u00e9e \u2713','ok')};
+ bas.parentNode.insertBefore(b,bas)}
 function ficheCentre(on){var d=dz,v=B('voile');
  if(d)d.classList.toggle('neuve',!!on);
  if(v)v.hidden=!on}
-function ficheNeuve(n){fiche(n);ficheCentre(true);
+function ficheNeuve(n){fiche(n);ficheCentre(true);ficheOkMonte();
  setTimeout(function(){try{
   if(dz&&dz.scrollTo)dz.scrollTo({top:0,behavior:'auto'});else if(dz)dz.scrollTop=0;
   if(fc)fc.scrollTop=0;
