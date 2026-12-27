@@ -594,6 +594,44 @@ function majEph(){var w=B('ephwrap');if(!w)return;w.innerHTML='';ephPanneau(w)}
 
 
 
+
+/* ---------- « Arbre de » : liste cherchable ---------- */
+function vuProches(){var near={},q=[[S.racine,0]];
+ while(q.length){var z=q.shift();if(!z[0]||!P(z[0])||z[1]>3||near[z[0]])continue;
+  near[z[0]]=1;var y=P(z[0]);q.push([y.pere.id,z[1]+1],[y.mere.id,z[1]+1])}
+ (LY.fr||[]).forEach(function(i){near[i]=1});return near}
+function vuRes(q){var box=B('vres');if(!box)return;box.innerHTML='';
+ var out=cherche(q),near=vuProches();
+ if(out===null){out=Object.keys(S.p).map(function(i){return {id:i,p:P(i)}})
+  .filter(function(o){return o.p});
+  out.sort(function(a,b){return (near[b.id]?1:0)-(near[a.id]?1:0)||
+   NOM(a.p).localeCompare(NOM(b.p))})}
+ if(!out.length){box.innerHTML='<div class="nope">Personne de ce nom dans l\u2019arbre.</div>';return}
+ var pr=out.filter(function(o){return near[o.id]}),au=out.filter(function(o){return !near[o.id]});
+ var n=0;
+ function bloc(titre,lst){if(!lst.length||n>=60)return;
+  var g=document.createElement('div');g.className='grp';g.textContent=titre;box.appendChild(g);
+  lst.slice(0,Math.max(0,60-n)).forEach(function(o){n++;
+   var b=document.createElement('button');b.className='r';
+   var an=[AN2(o.p.nais.d),AN2(o.p.dec.d)].filter(Boolean).join('\u2013');
+   b.innerHTML='<b>'+E(o.p.prenom||'?')+' '+E((o.p.nom||'').toUpperCase())+'</b>'+
+    (an?' <i>'+E(an)+'</i>':'')+(o.p.nais.l?' <i>\u00b7 '+E(o.p.nais.l)+'</i>':'');
+   b.onclick=function(){var w=B('pop-vu');if(w)w.classList.remove('on');
+    B('vq').value='';centreSur(o.id)};box.appendChild(b)})}
+ bloc('Autour de cette personne',pr);bloc('Tout l\u2019arbre',au);
+ if(out.length>n){var d=document.createElement('div');d.className='nope';
+  d.textContent='\u2026 et '+(out.length-n)+' autres. Pr\u00e9cise le nom.';box.appendChild(d)}}
+function majVub(){var b=B('vub');if(!b)return;var p=P(S.racine);
+ var a=p?AN2(p.nais.d):'';b.textContent=(p?NOM(p):'\u2026')+(a?' ('+a+')':'');b.title=b.textContent}
+(function(){var q=B('vq');if(!q)return;
+ q.addEventListener('input',function(){vuRes(q.value)});
+ q.addEventListener('click',function(e){e.stopPropagation()});
+ q.addEventListener('keydown',function(e){e.stopPropagation();
+  if(e.key==='Enter'){var r=B('vres').querySelector('.r');if(r)r.click()}
+  if(e.key==='Escape'){var w=B('pop-vu');if(w)w.classList.remove('on')}});
+ var t=B('vub');if(t)t.addEventListener('click',function(){
+  setTimeout(function(){if(B('pop-vu').classList.contains('on')){q.focus();vuRes(q.value)}},30)})})();
+
 /* ---------- aller vers quelqu'un dans l'arbre ---------- */
 function viser(id){if(!id||!P(id))return;
  if(!B('s-arbre').classList.contains('on'))onglet('arbre');
@@ -1665,7 +1703,7 @@ function pop(id){var w=B(id);if(!w)return;var b=w.querySelector('.gh');
 (function(){var z=B('zc');if(!z)return;
  ['pointerdown','pointermove','pointerup','wheel','touchstart'].forEach(function(ev){
   z.addEventListener(ev,function(e){e.stopPropagation()},false)})})();
-pop('pop-lg');pop('pop-ex');pop('pop-ct');pop('pop-rc');
+pop('pop-lg');pop('pop-ex');pop('pop-ct');pop('pop-rc');pop('pop-vu');
 
 /* ---------- centrer sur quelqu'un ---------- */
 function ctRes(q){var box=B('cres');if(!box)return;box.innerHTML='';
@@ -1749,7 +1787,7 @@ function majVue(){var sel=B('vue');if(!sel)return;
   h+='</optgroup><optgroup label="Tout l\u2019arbre">';
   au.forEach(function(i){h+='<option value="'+E(i)+'">'+E(lab(i))+'</option>'});
   sel.innerHTML=h+'</optgroup>'}
- if(sel.value!==S.racine)sel.value=S.racine}
+ if(sel.value!==S.racine)sel.value=S.racine;majVub()}
 function centreSur(i){if(!i||!P(i)||i===S.racine)return;
  S.racine=i;OUV={};VSIG='';first=true;rend();majRacine();
  if(B('s-carte').classList.contains('on'))majCarte();
