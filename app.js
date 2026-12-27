@@ -2,6 +2,7 @@
 const S={p:{},racine:SEED.racine,src:'seed'};
 const RACINE0=SEED.racine;
 let db=null,dl=null,dirty=new Set(),tSave=null,lecture=true,drawer=null,ouvert=null;
+let SEUL=false;try{SEUL=localStorage.getItem('aff-seul')==='1'}catch(e){}
 const DEF={prenom:'',nom:'',genre:'',metier:'',notes:'',conj:[],
  nais:{d:'',l:''},dec:{mort:false,d:'',l:''},pere:{id:null,lien:'bio'},mere:{id:null,lien:'bio'}};
 const norm=o=>{const p=Object.assign({},DEF,o);
@@ -38,7 +39,7 @@ function layout(){CPL=null;
  gps.forEach((gid,k)=>{if(!gid)return;const q=[gid];const seen=new Set();
   while(q.length){const i=q.shift();if(!i||seen.has(i)||!P(i))continue;seen.add(i);
    if(BR[i]===-1||BR[i]==null)BR[i]=k;const p=P(i);q.push(p.pere.id,p.mere.id)}});
- const fr=Object.keys(S.p).filter(i=>{if(i===S.racine)return false;const p=P(i);
+ const fr=SEUL?[]:Object.keys(S.p).filter(i=>{if(i===S.racine)return false;const p=P(i);
   return(r.pere.id&&p.pere.id===r.pere.id)||(r.mere.id&&p.mere.id===r.mere.id)})
   .sort((a,b)=>(AN2(P(a).nais.d)||'9999').localeCompare(AN2(P(b).nais.d)||'9999'));
  const atteint=(dep)=>{const A=new Set();let pm=0;
@@ -596,13 +597,27 @@ function majEph(){var w=B('ephwrap');if(!w)return;w.innerHTML='';ephPanneau(w)}
 
 
 /* ---------- « Arbre de » : liste cherchable ---------- */
+
+/* ---------- tout / ancêtres directs ---------- */
+function seulMaj(){[['aff-tout',!SEUL],['aff-anc',SEUL],['vs-tout',!SEUL],['vs-anc',SEUL]]
+ .forEach(function(x){var b=B(x[0]);if(b)b.setAttribute('aria-pressed',String(x[1]))})}
+function seulSet(v){v=!!v;if(v===SEUL){seulMaj();return}SEUL=v;
+ try{localStorage.setItem('aff-seul',v?'1':'0')}catch(e){}
+ seulMaj();OUV={};first=true;rend();majRacine();
+ if(B('pop-vu')&&B('pop-vu').classList.contains('on'))vuRes(B('vq')?B('vq').value:'')}
+(function(){[['aff-tout',false],['aff-anc',true],['vs-tout',false],['vs-anc',true]]
+ .forEach(function(x){var b=B(x[0]);if(b)b.onclick=function(e){e.stopPropagation();seulSet(x[1])}});
+ seulMaj()})();
+
 function vuProches(){var near={},q=[[S.racine,0]];
  while(q.length){var z=q.shift();if(!z[0]||!P(z[0])||z[1]>3||near[z[0]])continue;
   near[z[0]]=1;var y=P(z[0]);q.push([y.pere.id,z[1]+1],[y.mere.id,z[1]+1])}
  (LY.fr||[]).forEach(function(i){near[i]=1});return near}
 function vuRes(q){var box=B('vres');if(!box)return;box.innerHTML='';
  var out=cherche(q),near=vuProches();
- if(out===null){out=Object.keys(S.p).map(function(i){return {id:i,p:P(i)}})
+ if(SEUL&&LY.ALL){var keep=LY.ALL;
+  if(out!==null)out=out.filter(function(o){return keep.has(o.id)})}
+ if(out===null){out=Array.from(SEUL&&LY.ALL?LY.ALL:Object.keys(S.p)).map(function(i){return {id:i,p:P(i)}})
   .filter(function(o){return o.p});
   out.sort(function(a,b){return (near[b.id]?1:0)-(near[a.id]?1:0)||
    NOM(a.p).localeCompare(NOM(b.p))})}

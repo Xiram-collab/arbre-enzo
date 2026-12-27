@@ -554,10 +554,19 @@ body.plein #hint{display:none}
 #qnon{display:block;width:100%;margin-top:8px;border:0;background:none;color:var(--soft);
  font:600 14px system-ui;text-decoration:underline;cursor:pointer;padding:9px}
 #qnon:hover{color:var(--ink)}
+
+/* ---- affichage : tout / ancêtres directs ---- */
+.seg2{display:inline-flex;gap:0;flex:0 0 auto;background:#e7dfcc;border:2px solid var(--ink);border-radius:999px;padding:2px}
+.seg2 button{border:0;background:none;border-radius:999px;padding:5px 11px;font:700 12.5px system-ui;
+ color:var(--ink);opacity:.62;cursor:pointer;white-space:nowrap}
+.seg2 button[aria-pressed=true]{background:var(--ink);color:var(--pap);opacity:1}
+.seg2 button:hover{opacity:.95}
+#vseg{display:flex;margin:0 0 9px}
+#vseg button{flex:1;text-align:center}
 </style></head><body>
 <header><div class="top"><h1>L'arbre d'Enzo Boiteau</h1>
 <nav><button id="n-arbre" aria-pressed="true">Arbre</button><button id="n-carte" aria-pressed="false">Carte</button><button id="n-eph" aria-pressed="false">Éphéméride</button><button id="n-cous" aria-pressed="false">Cousins</button></nav></div>
-<p id="sub"><span id="cpt"></span><label class="vl">Arbre de</label><select id="vue" class="mini"></select><span class="pop" id="pop-vu"><button class="gh mini" id="vub">…</button><span class="menu wide"><input id="vq" type="search" placeholder="Tape un nom…" autocomplete="off"><span class="res" id="vres"></span></span></span><button id="racine" class="mini" style="display:none"></button><button id="qui-b" class="mini">Qui es-tu ?</button><span id="etat"></span></p></header>
+<p id="sub"><span id="cpt"></span><label class="vl">Arbre de</label><select id="vue" class="mini"></select><span class="pop" id="pop-vu"><button class="gh mini" id="vub">…</button><span class="menu wide"><span class="seg2" id="vseg"><button id="vs-tout" aria-pressed="true">Tout l’arbre</button><button id="vs-anc" aria-pressed="false">Ancêtres directs</button></span><input id="vq" type="search" placeholder="Tape un nom…" autocomplete="off"><span class="res" id="vres"></span></span></span><button id="racine" class="mini" style="display:none"></button><button id="qui-b" class="mini">Qui es-tu ?</button><span id="etat"></span></p></header>
 <main>
  <section id="s-arbre" class="on">
   <div id="vp"><div id="stage"></div>
@@ -566,7 +575,7 @@ body.plein #hint{display:none}
   <div id="hors" style="display:none"></div>
   <div class="bar">
    <div class="grp"><span class="lab">Vue</span><div class="seg" id="modes"></div></div>
-   <div class="grp"><span class="lab">Générations</span><div id="prof"><button id="gen-moins" aria-label="Moins de générations">–</button><input type="range" id="gen" min="2" max="15" step="1" value="5" aria-label="Nombre de générations"><b class="pz" id="genv">5</b><button id="gen-plus" aria-label="Plus de générations">+</button><button id="gen-tout">Tout</button><b class="pz" id="genn"></b></div></div>
+   <div class="grp"><span class="lab">Générations</span><div id="prof"><button id="gen-moins" aria-label="Moins de générations">–</button><input type="range" id="gen" min="2" max="15" step="1" value="5" aria-label="Nombre de générations"><b class="pz" id="genv">5</b><button id="gen-plus" aria-label="Plus de générations">+</button><button id="gen-tout">Tout</button><b class="pz" id="genn"></b></div></div><div class="grp"><span class="lab">Afficher</span><span class="seg2"><button id="aff-tout" aria-pressed="true">Toute la famille</button><button id="aff-anc" aria-pressed="false">Ancêtres directs</button></span></div>
    <div class="grp push">
     <div class="pop" id="pop-ct"><button class="gh" id="ctt">⌖ Centrer sur…</button><div class="menu wide"><input id="cq" type="search" placeholder="Tape un nom…" autocomplete="off"><div class="res" id="cres"></div></div></div><div class="pop" id="pop-rc"><button class="gh" id="rct">◌ Rechercher un ancêtre</button><div class="menu wide"><input id="rq" type="search" placeholder="Nom ou premières lettres…" autocomplete="off"><div class="res" id="rres"></div></div></div>
     <div class="pop" id="pop-lg"><button class="gh" id="lgt">Familles ▾</button><div class="menu"><div class="lg" id="lg"></div></div></div>
