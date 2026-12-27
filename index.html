@@ -614,11 +614,21 @@ input.rch:focus{outline:none;border-color:var(--ink)}
 #dz:not(.neuve) #f-ok{display:none}
 
 /* ---- éphéméride : records sur le côté ---- */
-.eph-grid{display:grid;gap:28px;grid-template-columns:minmax(0,1fr) 340px;align-items:start}
-.eph-main{min-width:0}
+.eph-grid{display:grid;gap:26px;grid-template-columns:300px minmax(0,1fr) 300px;align-items:start}
+.eph-main{min-width:0;order:2}
 .eph-cote{min-width:0}
-.eph-cote .enc,.eph-cote .chif{grid-template-columns:1fr !important}
-@media(max-width:1100px){.eph-grid{grid-template-columns:1fr;gap:22px}}
+.eph-g{order:1}.eph-d{order:3}
+.eph-cote .recs,.eph-cote .chif{grid-template-columns:1fr !important;display:grid !important;gap:12px}
+@media(max-width:1250px){.eph-grid{grid-template-columns:1fr;gap:22px}
+ .eph-main{order:1}.eph-g{order:2}.eph-d{order:3}}
+/* taille du texte de l'éphéméride */
+#ephz{display:inline-flex;gap:0;align-items:center;margin-left:auto;background:#e7dfcc;
+ border:2px solid var(--ink);border-radius:999px;padding:2px}
+#ephz button{border:0;background:none;border-radius:999px;padding:4px 11px;font:800 14px system-ui;
+ color:var(--ink);cursor:pointer}
+#ephz button:hover{background:#0001}
+#ephz b{font:700 11.5px system-ui;color:var(--soft);padding:0 7px}
+.ephtete{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 </style></head><body>
 <header><div class="top"><h1>L'arbre d'Enzo Boiteau</h1>
 <button id="edit-b" class="mini">✎ Mode éditeur</button><nav><button id="n-arbre" aria-pressed="true">Arbre</button><button id="n-carte" aria-pressed="false">Carte</button><button id="n-eph" aria-pressed="false">Éphéméride</button><button id="n-cous" aria-pressed="false">Cousins</button></nav></div>
@@ -681,11 +691,11 @@ en bas de l’onglet Arbre, et transmets le fichier.</div>
 <script src="dep.js"></script>
 <script src="euro.js"></script>
 <script src="data.js"></script>
-<script src="base.js?v=1798391245"></script>
+<script src="base.js?v=1798391475"></script>
 <script src="communes.js?v=1798316781"></script>
 <script defer src="monde.js"></script>
 <script src="jspdf.js"></script>
 <script src="svg2pdf.js"></script>
 <script src="cousins.js"></script>
-<script src="app.js?v=1798391245"></script>
+<script src="app.js?v=1798391475"></script>
 </body></html>

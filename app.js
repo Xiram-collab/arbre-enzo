@@ -1280,6 +1280,21 @@ function ephEncadre(box){
    c.appendChild(b)});
   g.appendChild(c)});
  box.appendChild(g)}
+
+/* ---------- taille du texte de l'éphéméride ---------- */
+var EPHZ=1;try{EPHZ=parseFloat(localStorage.getItem('eph-zoom'))||1}catch(e){}
+function ephZoom(v){EPHZ=Math.max(.8,Math.min(1.8,Math.round(v*20)/20));
+ try{localStorage.setItem('eph-zoom',String(EPHZ))}catch(e){}
+ var w=B('ephwrap'),b=w&&w.querySelector('.eph');
+ if(b)b.style.zoom=EPHZ;
+ var t=B('ephzv');if(t)t.textContent=Math.round(EPHZ*100)+'%'}
+function ephZoomBarre(box){
+ var z=document.createElement('span');z.id='ephz';
+ var m=document.createElement('button');m.textContent='A\u2212';m.title='Texte plus petit';
+ var v=document.createElement('b');v.id='ephzv';
+ var p=document.createElement('button');p.textContent='A+';p.title='Texte plus grand';
+ m.onclick=function(){ephZoom(EPHZ-.1)};p.onclick=function(){ephZoom(EPHZ+.1)};
+ z.appendChild(m);z.appendChild(v);z.appendChild(p);box.appendChild(z)}
 function ephPanneau(side){
  var box=document.createElement('div');box.className='eph';
  var intro=document.createElement('div');intro.className='intro';
@@ -1287,7 +1302,7 @@ function ephPanneau(side){
   '<p>Les naissances et les d\u00e9c\u00e8s de la famille, rang\u00e9s par date dans l\u2019ann\u00e9e. '+
   'Choisis un mois pour voir qui est n\u00e9 ou mort \u00e0 cette p\u00e9riode, quelle que soit l\u2019ann\u00e9e. '+
   'Clique un nom pour ouvrir sa fiche dans l\u2019arbre.</p>';
- box.appendChild(intro);
+ intro.classList.add('ephtete');ephZoomBarre(intro);box.appendChild(intro);
  /* mois */
  var tm=document.createElement('p');tm.className='lab';tm.textContent='1. Quelle période ?';
  box.appendChild(tm);
@@ -1402,14 +1417,19 @@ function ephPanneau(side){
  if(!evts.length){var v=document.createElement('p');v.className='onote';
   v.textContent='Personne dans ce cadre n\u2019a de date au jour pr\u00e8s pour cette p\u00e9riode. '+
    'Beaucoup d\u2019anc\u00eatres anciens n\u2019ont qu\u2019une ann\u00e9e.';box.appendChild(v)}
- var cote=document.createElement('aside');cote.className='eph-cote';
- ephEncadre(cote);ephBlocChiffres(cote);
- if(cote.childNodes.length){
+ var cg=document.createElement('aside');cg.className='eph-cote eph-g';
+ var cd=document.createElement('aside');cd.className='eph-cote eph-d';
+ ephEncadre(cg);ephBlocChiffres(cd);
+ if(cg.childNodes.length||cd.childNodes.length){
   var grille=document.createElement('div');grille.className='eph-grid';
   var cent=document.createElement('div');cent.className='eph-main';
   while(box.firstChild)cent.appendChild(box.firstChild);
-  grille.appendChild(cent);grille.appendChild(cote);box.appendChild(grille)}
- side.appendChild(box)}
+  grille.appendChild(cg);grille.appendChild(cent);grille.appendChild(cd);box.appendChild(grille)}
+ box.style.zoom=EPHZ;
+ side.appendChild(box);
+ side.onwheel=function(e){if(!e.ctrlKey&&!e.metaKey)return;
+  e.preventDefault();ephZoom(EPHZ+(e.deltaY<0?.05:-.05))};
+ ephZoom(EPHZ)}
 
 var MFIL=new Set();
 /* part genealogique de chaque origine : on descend chaque ligne jusqu'a son
