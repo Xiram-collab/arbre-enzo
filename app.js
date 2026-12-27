@@ -150,10 +150,10 @@ function svgTxt(expo){
  /* ---- pastilles « frères et sœurs » sur les ancêtres ---- */
  const AV=Object.keys(LY.Y);
  if(!SEUL)AV.forEach(id=>{const f=fratrieDe(id);if(!f.length||id===S.racine)return;
-  const c=coul(id),bx=X(id)+W/2-30,by=YY(id)+H/2-11;
+  const c=coul(id),BW=84,BH=38,bx=X(id)+W/2-BW/2+4,by=YY(id)+H/2-BH/2+4;
   o.push('<g class="fx" data-fx="'+E(id)+'" style="cursor:pointer">'
-   +'<rect x="'+(bx-24)+'" y="'+(by-12)+'" width="54" height="24" rx="12" fill="'+c+'"/>'
-   +'<text x="'+(bx+3)+'" y="'+(by+5)+'" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">'
+   +'<rect x="'+(bx-BW/2)+'" y="'+(by-BH/2)+'" width="'+BW+'" height="'+BH+'" rx="'+(BH/2)+'" fill="'+c+'" stroke="#fff" stroke-width="2.5"/>'
+   +'<text x="'+bx+'" y="'+(by+8)+'" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">'
    +(FRA===id?'\u2212':'+')+f.length+'</text></g>')});
  if(!SEUL&&FRA&&LY.Y[FRA]!=null){const f=fratrieDe(FRA);
   if(f.length){const c=coul(FRA),LH=30,PW=330,n=Math.min(f.length,18);
@@ -259,7 +259,8 @@ const up=e=>{if(MODE==='cone')return;PT.delete(e.pointerId);
   const fl=el&&el.closest&&el.closest('.fl');
   if(fl){fiche(fl.dataset.fl);return}
   const g=el&&el.closest&&el.closest('.c');
-  if(g&&g.dataset.id)fiche(g.dataset.id)}}};
+  if(g&&g.dataset.id){fiche(g.dataset.id);return}
+  if(FRA)fraBascule(FRA)}}};
 vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',up);
 const B=i=>document.getElementById(i);
 B('plus').onclick=()=>{if(MODE==='cone'){ZM=Math.min(14,ZM*1.3);coneDraw();return}
