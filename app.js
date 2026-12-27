@@ -331,6 +331,13 @@ function rchMonte(qid,rid,excl,action){
   if(l.length>12){var n=document.createElement('i');n.className='note';
    n.textContent='\u2026 et '+(l.length-12)+' autres. Pr\u00e9cise le nom.';box.appendChild(n)}})}
 
+function ficheNeuve(n){fiche(n);
+ setTimeout(function(){try{
+  if(dz&&dz.scrollTo)dz.scrollTo({top:0,behavior:'auto'});else if(dz)dz.scrollTop=0;
+  if(fc)fc.scrollTop=0;
+  var e=B('f-pre');if(e){e.focus();e.select&&e.select();
+   if(e.scrollIntoView)e.scrollIntoView({block:'center'})}
+  etat('Nouvelle fiche \u2014 remplis les informations','w')}catch(x){}},60)}
 function opts(sel,excl){let o='<option value="">— inconnu —</option>';
  Object.keys(S.p).sort((a,b)=>NOM(P(a)).localeCompare(NOM(P(b)))).forEach(i=>{if(i===excl)return;
   o+='<option value="'+E(i)+'"'+(i===sel?' selected':'')+'>'+E(NOM(P(i))+(AN2(P(i).nais.d)?' ('+AN2(P(i).nais.d)+')':''))+'</option>'});
@@ -458,7 +465,7 @@ function fiche(id){const p=P(id);if(!p)return;ouvert=id;
   sauve(id);sauve(v);fiche(id)});
  const np=(role)=>{const q=P(id),n=nid();S.p[n]=norm({nom:q.nom});
   if(role==='c'){q.conj.push(n);S.p[n].conj=[id]}else{q[role].id=n;if(role==='pere')S.p[n].genre='M';else S.p[n].genre='F'}
-  sauve(id);sauve(n);fiche(n)};
+  sauve(id);sauve(n);ficheNeuve(n)};
  const ap=B('f-addp'),am=B('f-addm'),nc=B('f-newc');
  if(ap)ap.onclick=()=>np('pere');if(am)am.onclick=()=>np('mere');if(nc)nc.onclick=()=>np('c');
  /* un enfant : on se pose comme pere ou mere selon le genre, et le conjoint prend l'autre place */
@@ -469,13 +476,13 @@ function fiche(id){const p=P(id);if(!p)return;ouvert=id;
   if(cj&&!e[autre].id)e[autre].id=(q.conj||[]).filter(z=>P(z)===cj)[0];
   sauve(cid)}
  const ne=B('f-newe');if(ne)ne.onclick=()=>{const q=P(id),n=nid();
-  S.p[n]=norm({nom:q.nom});rattEnfant(n);sauve(n);fiche(n)};
+  S.p[n]=norm({nom:q.nom});rattEnfant(n);sauve(n);ficheNeuve(n)};
  rchMonte('f-qe','f-re',id,function(v){if(v===id)return;rattEnfant(v);fiche(id)});
  /* un frere ou une soeur : memes parents que moi */
  function rattFrere(fid){const q=P(id),f=P(fid);if(!f)return;
   if(q.pere.id)f.pere.id=q.pere.id;if(q.mere.id)f.mere.id=q.mere.id;sauve(fid)}
  const nf=B('f-newf');if(nf)nf.onclick=()=>{const q=P(id),n=nid();
-  S.p[n]=norm({nom:q.nom});rattFrere(n);sauve(n);fiche(n)};
+  S.p[n]=norm({nom:q.nom});rattFrere(n);sauve(n);ficheNeuve(n)};
  rchMonte('f-qf','f-rf',id,function(v){if(v===id)return;rattFrere(v);fiche(id)});
  const sp=B('f-sup');if(sp)sp.onclick=()=>{if(!confirm('Supprimer '+NOM(p)+' ? Les liens vers cette personne seront effacés.'))return;
   Object.keys(S.p).forEach(i=>{const q=S.p[i];if(q.pere.id===id)q.pere.id=null;if(q.mere.id===id)q.mere.id=null;
