@@ -8,7 +8,7 @@ const DEF={prenom:'',nom:'',genre:'',metier:'',notes:'',conj:[],
 const norm=o=>{const p=Object.assign({},DEF,o);
  p.nais=Object.assign({d:'',l:''},o.nais||{});p.dec=Object.assign({mort:false,d:'',l:''},o.dec||{});
  p.pere=Object.assign({id:null,lien:'bio'},o.pere||{});p.mere=Object.assign({id:null,lien:'bio'},o.mere||{});
- p.conj=Array.isArray(o.conj)?o.conj.slice():[];return p};
+ p.conj=Array.isArray(o.conj)?o.conj.slice():[];p.fr=Array.isArray(o.fr)?o.fr.slice():[];return p};
 SEED.gens.forEach(g=>S.p[g.id]=norm(g));
 const P=i=>i&&S.p[i],E=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const NOM=p=>((p.prenom||'')+' '+(p.nom||'')).trim()||'Sans nom';
@@ -76,12 +76,12 @@ const bcl=i=>{const j=bidx(i);return j>=0?' b'+j:''};
 
 /* ---------- fratrie dépliable sur un ancêtre ---------- */
 let FRA=null;
-function fratrieDe(id){const p=P(id);if(!p)return [];
- const pe=p.pere&&p.pere.id,me=p.mere&&p.mere.id;
- if(!pe&&!me)return [];
+function fratrieHors(id){const p=P(id);if(!p)return [];
+ const pe=p.pere&&p.pere.id,me=p.mere&&p.mere.id,dec=p.fr||[];
  return Object.keys(S.p).filter(function(k){if(k===id)return false;
   if(LY.Y&&LY.Y[k]!=null)return false;
   const q=P(k);if(!q)return false;
+  if(dec.indexOf(k)>=0||((q.fr||[]).indexOf(id)>=0))return true;
   const a=q.pere&&q.pere.id,b=q.mere&&q.mere.id;
   return (pe&&a===pe)||(me&&b===me)})
  .sort(function(a,b){return (AN2(P(a).nais.d)||'9999').localeCompare(AN2(P(b).nais.d)||'9999')})}
@@ -126,8 +126,8 @@ function svgTxt(expo){
   o.push('<text x="'+cx+'" y="'+(yt+24)+'" class="hd2">GÉNÉRATION '+g+'</text>');
   /* le reperé pointillé est coupé autour du titre pour ne pas le traverser */
   const a=yt-26,b2=yt+34,bas=LY.h-30;
-  if(a>plafond-6)o.push('<line x1="'+cx+'" y1="'+(plafond-6)+'" x2="'+cx+'" y2="'+a+'" class="col"/>');
-  if(b2<bas)o.push('<line x1="'+cx+'" y1="'+b2+'" x2="'+cx+'" y2="'+bas+'" class="col"/>')}
+  if(a>plafond-6)o.push('<line x1="'+cx+'" y1="'+(plafond-6)+'" x2="'+cx+'" y2="'+a+'" class="colv"/>');
+  if(b2<bas)o.push('<line x1="'+cx+'" y1="'+b2+'" x2="'+cx+'" y2="'+bas+'" class="colv"/>')}
  Object.keys(LY.Y).forEach(id=>{const p=P(id);if(!p)return;
   const ps=[p.pere.id,p.mere.id].filter(x=>P(x)&&LY.Y[x]!=null);if(!ps.length)return;
   const cx=X(id),cy=YY(id),mid=cx+W/2+(COLW-W)/2,ys=ps.map(x=>YY(x));
@@ -149,13 +149,13 @@ function svgTxt(expo){
 
  /* ---- pastilles « frères et sœurs » sur les ancêtres ---- */
  const AV=Object.keys(LY.Y);
- if(!SEUL)AV.forEach(id=>{const f=fratrieDe(id);if(!f.length||id===S.racine)return;
+ if(!SEUL)AV.forEach(id=>{const f=fratrieHors(id);if(!f.length||id===S.racine)return;
   const c=coul(id),BW=84,BH=38,bx=X(id)+W/2-BW/2+4,by=YY(id)+H/2-BH/2+4;
   o.push('<g class="fx" data-fx="'+E(id)+'" style="cursor:pointer">'
    +'<rect x="'+(bx-BW/2)+'" y="'+(by-BH/2)+'" width="'+BW+'" height="'+BH+'" rx="'+(BH/2)+'" fill="'+c+'" stroke="#fff" stroke-width="2.5"/>'
    +'<text x="'+bx+'" y="'+(by+8)+'" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">'
    +(FRA===id?'\u2212':'+')+f.length+'</text></g>')});
- if(!SEUL&&FRA&&LY.Y[FRA]!=null){const f=fratrieDe(FRA);
+ if(!SEUL&&FRA&&LY.Y[FRA]!=null){const f=fratrieHors(FRA);
   if(f.length){const c=coul(FRA),LH=30,PW=330,n=Math.min(f.length,18);
    const px=X(FRA)-PW/2,py=YY(FRA)+H/2+26,ph=LH*n+46+(f.length>n?24:0);
    o.push('<path class="ln sb" stroke="'+c+'" d="M'+X(FRA)+' '+(YY(FRA)+H/2)+' V'+py+'"/>');
@@ -363,8 +363,9 @@ function enfantsDe(id){return Object.keys(S.p).filter(function(x){var q=P(x);
  return q&&(q.pere.id===id||q.mere.id===id)}).sort(function(a,b){
  return (parseInt(AN2(P(a).nais.d),10)||9999)-(parseInt(AN2(P(b).nais.d),10)||9999)})}
 function fratrieDe(id){var p=P(id);if(!p)return [];var pe=p.pere.id,me=p.mere.id;
- if(!pe&&!me)return [];
+ var dec=p.fr||[];
  return Object.keys(S.p).filter(function(x){if(x===id)return false;var q=P(x);if(!q)return false;
+  if(dec.indexOf(x)>=0||(q.fr||[]).indexOf(id)>=0)return true;
   return (pe&&q.pere.id===pe)||(me&&q.mere.id===me)}).sort(function(a,b){
   return (parseInt(AN2(P(a).nais.d),10)||9999)-(parseInt(AN2(P(b).nais.d),10)||9999)})}
 /* le role de parent que joue cette personne, et son conjoint eventuel */
@@ -400,10 +401,9 @@ function fiche(id){const p=P(id);if(!p)return;if(ouvert!==id&&typeof ficheCentre
   '<label>Rattacher quelqu\'un<input id="f-qe" class="rch" placeholder="Tape les premi\u00e8res lettres\u2026"'+ro+'></label><div class="rch-res" id="f-re"></div>'+
   '<button class="add" id="f-newe"'+ro+'>+ Créer un enfant</button></fieldset>'+
  '<fieldset><legend>Frères et sœurs</legend><div id="f-fra"></div>'+
-  ((p.pere.id||p.mere.id)
-   ? '<label>Rattacher quelqu\'un<input id="f-qf" class="rch" placeholder="Tape les premi\u00e8res lettres\u2026"'+ro+'></label><div class="rch-res" id="f-rf"></div>'+
-     '<button class="add" id="f-newf"'+ro+'>+ Créer un frère ou une sœur</button>'
-   : '<i class="note">Ajoute d\'abord un père ou une mère : c\'est par les parents que se fait le lien.</i>')+
+  '<label>Rattacher quelqu\'un<input id="f-qf" class="rch" placeholder="Tape les premi\u00e8res lettres\u2026"'+ro+'></label><div class="rch-res" id="f-rf"></div>'+
+  '<button class="add" id="f-newf"'+ro+'>+ Créer un frère ou une sœur</button>'+
+  ((p.pere.id||p.mere.id)?'':'<i class="note">Aucun parent connu : le lien sera enregistré directement entre eux.</i>')+
   '</fieldset>'+
  '<label>Métier<input id="f-met" placeholder="laboureur, instituteur…" value="'+E(p.metier)+'"'+ro+'></label>'+
  '<label>Notes<textarea id="f-not" rows="4" placeholder="Tout ce que tu sais sur cette personne"'+ro+'>'+E(p.notes)+'</textarea></label>'+
@@ -443,7 +443,9 @@ function fiche(id){const p=P(id);if(!p)return;if(ouvert!==id&&typeof ficheCentre
     x.onclick=function(){var q=P(id),f=P(ci);if(!q||!f)return;
      if(q.pere.id&&f.pere.id===q.pere.id)f.pere.id=null;
      if(q.mere.id&&f.mere.id===q.mere.id)f.mere.id=null;
-     sauve(ci);fiche(id)};d.appendChild(x)}
+     q.fr=(q.fr||[]).filter(function(z){return z!==ci});
+     f.fr=(f.fr||[]).filter(function(z){return z!==id});
+     sauve(id);sauve(ci);fiche(id)};d.appendChild(x)}
    bf.appendChild(d)})})();
  /* consultation seule : on enleve ce qui sert a modifier plutot que de le griser */
  if(lecture){
@@ -493,7 +495,12 @@ function fiche(id){const p=P(id);if(!p)return;if(ouvert!==id&&typeof ficheCentre
  rchMonte('f-qe','f-re',id,function(v){if(v===id)return;rattEnfant(v);fiche(id)});
  /* un frere ou une soeur : memes parents que moi */
  function rattFrere(fid){const q=P(id),f=P(fid);if(!f)return;
-  if(q.pere.id)f.pere.id=q.pere.id;if(q.mere.id)f.mere.id=q.mere.id;sauve(fid)}
+  if(q.pere.id||q.mere.id){
+   if(q.pere.id)f.pere.id=q.pere.id;if(q.mere.id)f.mere.id=q.mere.id;sauve(fid);return}
+  q.fr=q.fr||[];f.fr=f.fr||[];
+  if(q.fr.indexOf(fid)<0)q.fr.push(fid);
+  if(f.fr.indexOf(id)<0)f.fr.push(id);
+  sauve(id);sauve(fid)}
  const nf=B('f-newf');if(nf)nf.onclick=()=>{const q=P(id),n=nid();
   S.p[n]=norm({nom:q.nom});rattFrere(n);sauve(n);ficheNeuve(n)};
  rchMonte('f-qf','f-rf',id,function(v){if(v===id)return;rattFrere(v);fiche(id)});
@@ -854,7 +861,19 @@ function cousVisibles(){
 function cousOrd(n){return n+(n===1?'\u1d49\u02b3':'\u1d49')}
 function cousNrm(x){return String(x||'').toLowerCase()
  .normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim()}
-function cousChaine(c){const r=P(S.racine);if(!r)return c.moi;
+function cousChemin(cible){if(!cible||!P(cible)||!P(S.racine))return null;
+ var file=[[S.racine]],vus={};vus[S.racine]=1;
+ while(file.length){var ch=file.shift(),x=ch[ch.length-1];
+  if(x===cible)return ch.slice().reverse();
+  var q=P(x);if(!q)continue;
+  [q.pere&&q.pere.id,q.mere&&q.mere.id].forEach(function(y){
+   if(y&&P(y)&&!vus[y]){vus[y]=1;file.push(ch.concat([y]))}})}
+ return null}
+function cousChaine(c){
+ var ch=c.tete?cousChemin(c.tete):null;
+ if(ch&&ch.length)return ch.map(function(i){var q=P(i);
+  return [NOM(q),[AN2(q.nais.d),AN2(q.dec.d)].filter(Boolean).join('\u2013'),q.nais.l||'']});
+ const r=P(S.racine);if(!r)return c.moi;
  const n=cousNrm(NOM(r));
  for(let i=0;i<c.moi.length;i++)if(cousNrm(c.moi[i][0])===n)return c.moi.slice(0,i+1);
  return c.moi}
