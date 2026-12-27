@@ -649,7 +649,7 @@ function seulMaj(){[['aff-tout',!SEUL],['aff-anc',SEUL],['vs-tout',!SEUL],['vs-a
  .forEach(function(x){var b=B(x[0]);if(b)b.setAttribute('aria-pressed',String(x[1]))})}
 function seulSet(v){v=!!v;if(v===SEUL){seulMaj();return}SEUL=v;
  try{localStorage.setItem('aff-seul',v?'1':'0')}catch(e){}
- seulMaj();OUV={};first=true;rend();majRacine();
+ seulMaj();first=false;rend({stable:true});majRacine();
  if(B('pop-vu')&&B('pop-vu').classList.contains('on'))vuRes(B('vq')?B('vq').value:'')}
 (function(){[['aff-tout',false],['aff-anc',true],['vs-tout',false],['vs-anc',true]]
  .forEach(function(x){var b=B(x[0]);if(b)b.onclick=function(e){e.stopPropagation();seulSet(x[1])}});
