@@ -779,7 +779,13 @@ function cousVisibles(){
  return COUSINS.liste.filter(c=>!c.tete||a.has(c.tete))}
 
 function cousOrd(n){return n+(n===1?'\u1d49\u02b3':'\u1d49')}
-function cousDeg(c){const a=c.moi.length,b=c.eux.length;
+function cousNrm(x){return String(x||'').toLowerCase()
+ .normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim()}
+function cousChaine(c){const r=P(S.racine);if(!r)return c.moi;
+ const n=cousNrm(NOM(r));
+ for(let i=0;i<c.moi.length;i++)if(cousNrm(c.moi[i][0])===n)return c.moi.slice(0,i+1);
+ return c.moi}
+function cousDeg(c){const a=cousChaine(c).length,b=c.eux.length;
  return {d:Math.min(a,b)-1,e:Math.abs(a-b),a:a,b:b}}
 function cousDe(n){return /^[aeiouyàâéèêëîïôöûüh]/i.test(String(n||''))?'d\u2019'+n:'de '+n}
 function cousPhrase(c){const g=cousDeg(c);
@@ -824,7 +830,7 @@ function cousPanneau(c){const p=B('cous-p');if(!p||!c)return;
   +'<div class="s">'+cousEch(c.per)+(c.lieu?' \u00b7 '+cousEch(c.lieu):'')+'</div></div>'
   +'<div class="cous-cols">'
   +'<div class="cous-col a"><h4>La lignée de '+cousEch(COUSINS.qui)+'</h4><ul class="cous-l">'
-  +c.moi.map(cousLigne).join('')+'</ul></div>'
+  +cousChaine(c).map(cousLigne).join('')+'</ul></div>'
   +'<div class="cous-col b"><h4>La lignée de '+cousEch(c.nom.split(' ').slice(-1)[0])+'</h4><ul class="cous-l">'
   +c.eux.map(cousLigne).join('')+'</ul></div></div>';
  if(c.note)h+='<div class="cous-note"><span class="k">Le lien</span>'+cousEch(c.note)+'</div>';
