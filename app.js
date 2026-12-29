@@ -822,7 +822,7 @@ function rcRes(q){var box=B('rres');if(!box)return;
 
 /* ---------- « Qui es-tu ? » ---------- */
 /* ---------- consentement a la mesure d'audience ---------- */
-var GA_ID='';                 /* identifiant Google Analytics, G-XXXXXXXXXX */
+var GA_ID='G-EZCME04MSL';                 /* identifiant Google Analytics, G-XXXXXXXXXX */
 var CKCLE='consent-mesure', CKDUREE=182*24*3600*1000;   /* six mois */
 function ckLu(){try{var o=JSON.parse(localStorage.getItem(CKCLE)||'null');
  if(!o||!o.t||Date.now()-o.t>CKDUREE)return null;return o.v}catch(e){return null}}
