@@ -604,6 +604,23 @@ input.rch:focus{outline:none;border-color:var(--ink)}
  transform:translate(-50%,-50%) !important;width:min(92vw,470px);max-height:86vh;
  border:2px solid var(--ink);border-left:2px solid var(--ink);border-radius:16px;
  box-shadow:0 18px 60px #00000055;padding:16px 18px 24px}
+/* ---------- pop-up de consentement ---------- */
+#rgpd{position:fixed;inset:0;z-index:1200;background:#241d14cc;display:flex;align-items:center;
+ justify-content:center;padding:18px}
+#rgpd[hidden]{display:none}
+.rgbx{background:var(--pap);border:2px solid var(--ink);border-radius:16px;max-width:470px;width:100%;
+ padding:24px 22px 20px;box-shadow:0 10px 40px #0006;text-align:center}
+.rgbx h2{font:800 25px/1.15 "Iowan Old Style",Georgia,serif;margin:0 0 10px}
+.rgbx p{margin:0 0 14px;color:var(--soft);font-size:14.5px;line-height:1.55;text-align:left}
+.rgbx .rgrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.rgbx .rgrow button{font:700 15px system-ui;padding:12px 10px;border-radius:11px;cursor:pointer;
+ border:2px solid var(--ink);background:#fff;color:var(--ink)}
+.rgbx .rgrow button:hover{background:#fffdf7}
+.rgbx .rgrow button.go{background:var(--ink);color:var(--pap)}
+.rgbx .rgrow button.go:hover{background:#000}
+.rgbx .det{margin:14px 0 0;font-size:12.5px;color:var(--soft);line-height:1.5;text-align:left}
+.rgbx .det summary{cursor:pointer;font-weight:700;color:var(--ink)}
+@media(max-width:420px){.rgbx .rgrow{grid-template-columns:1fr}}
 #voile{position:fixed;inset:0;background:#241d14aa;z-index:599}
 #voile[hidden]{display:none}
 
@@ -631,7 +648,7 @@ input.rch:focus{outline:none;border-color:var(--ink)}
 .ephtete{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 </style></head><body>
 <header><div class="top"><h1>L'arbre d'Enzo Boiteau</h1>
-<button id="edit-b" class="mini">✎ Mode éditeur</button><nav><button id="n-arbre" aria-pressed="true">Arbre</button><button id="n-carte" aria-pressed="false">Carte</button><button id="n-eph" aria-pressed="false">Éphéméride</button><button id="n-cous" aria-pressed="false">Cousins</button></nav></div>
+<button id="edit-b" class="mini">✎ Mode éditeur</button><button id="ck-b" class="mini" title="Modifier mon choix sur les cookies">Cookies</button><nav><button id="n-arbre" aria-pressed="true">Arbre</button><button id="n-carte" aria-pressed="false">Carte</button><button id="n-eph" aria-pressed="false">Éphéméride</button><button id="n-cous" aria-pressed="false">Cousins</button></nav></div>
 <p id="sub"><span id="cpt"></span><label class="vl">Arbre de</label><select id="vue" class="mini"></select><span class="pop" id="pop-vu"><button class="gh mini" id="vub">…</button><span class="menu wide"><span class="seg2" id="vseg"><button id="vs-tout" aria-pressed="true">Tout l’arbre</button><button id="vs-anc" aria-pressed="false">Ancêtres directs</button></span><input id="vq" type="search" placeholder="Tape un nom…" autocomplete="off"><span class="res" id="vres"></span></span></span><button id="racine" class="mini" style="display:none"></button><button id="qui-b" class="mini">Qui es-tu ?</button><span id="etat"></span></p></header>
 <main>
  <section id="s-arbre" class="on">
@@ -662,6 +679,24 @@ input.rch:focus{outline:none;border-color:var(--ink)}
 <div id="ov"><div id="ovbar"><b>Image de l'arbre</b><span id="ov-q"></span>
   <button id="ov-pdf">Télécharger en PDF</button><button id="ov-png">Image PNG</button><button id="ov-dl">Fichier vectoriel (SVG)</button><button id="ov-pr">Imprimer</button><button id="ov-x">Fermer</button></div><div id="ovc"></div></div>
 </main>
+<div id="rgpd" hidden><div class="rgbx">
+<h2>Mesure d’audience</h2>
+<p>Ce site peut compter ses visites avec Google Analytics, pour savoir combien de personnes
+consultent l’arbre. Cette mesure dépose des cookies sur ton appareil&nbsp;: elle ne démarre
+que si tu l’acceptes.</p>
+<p>Tu peux refuser&nbsp;: le site fonctionne exactement pareil, l’arbre, la carte et
+l’éphéméride compris.</p>
+<div class="rgrow">
+<button id="ck-oui" class="go">Tout accepter</button>
+<button id="ck-non">Tout refuser</button>
+</div>
+<details class="det"><summary>En savoir plus</summary>
+<p>En acceptant, Google dépose des cookies de mesure d’audience et reçoit ta page consultée,
+ton pays et ton type d’appareil. Rien d’autre n’est transmis, et aucune donnée de l’arbre ne
+sort du site. Ton choix est gardé six mois sur cet appareil&nbsp;; tu peux en changer à tout
+moment avec le bouton <b>Cookies</b>, en haut à gauche.</p>
+</details>
+</div></div>
 <div id="qui" hidden><div class="qbx">
 <h2>Qui es-tu&nbsp;?</h2>
 <p>Choisis ton nom&nbsp;: l’arbre s’ouvrira sur toi et ta famille se remplira autour.</p>
@@ -691,11 +726,11 @@ en bas de l’onglet Arbre, et transmets le fichier.</div>
 <script src="dep.js"></script>
 <script src="euro.js"></script>
 <script src="data.js"></script>
-<script src="base.js?v=1798564195"></script>
+<script src="base.js?v=1798565720"></script>
 <script src="communes.js?v=1798316781"></script>
 <script defer src="monde.js"></script>
 <script src="jspdf.js"></script>
 <script src="svg2pdf.js"></script>
 <script src="cousins.js"></script>
-<script src="app.js?v=1798564195"></script>
+<script src="app.js?v=1798565720"></script>
 </body></html>

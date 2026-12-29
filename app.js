@@ -821,6 +821,43 @@ function rcRes(q){var box=B('rres');if(!box)return;
   setTimeout(function(){if(B('pop-rc').classList.contains('on')){q.focus();rcRes(q.value)}},30)})})();
 
 /* ---------- « Qui es-tu ? » ---------- */
+/* ---------- consentement a la mesure d'audience ---------- */
+var GA_ID='';                 /* identifiant Google Analytics, G-XXXXXXXXXX */
+var CKCLE='consent-mesure', CKDUREE=182*24*3600*1000;   /* six mois */
+function ckLu(){try{var o=JSON.parse(localStorage.getItem(CKCLE)||'null');
+ if(!o||!o.t||Date.now()-o.t>CKDUREE)return null;return o.v}catch(e){return null}}
+function ckEcrit(v){try{localStorage.setItem(CKCLE,JSON.stringify({v:v,t:Date.now()}))}catch(e){}}
+function gaCharge(){
+ if(!GA_ID||window.__gaOn)return;window.__gaOn=1;
+ window.dataLayer=window.dataLayer||[];
+ function gtag(){dataLayer.push(arguments)}window.gtag=gtag;
+ gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',
+  ad_personalization:'denied',analytics_storage:'denied'});
+ gtag('consent','update',{analytics_storage:'granted'});
+ var s=document.createElement('script');s.async=true;
+ s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(GA_ID);
+ document.head.appendChild(s);
+ gtag('js',new Date());gtag('config',GA_ID,{anonymize_ip:true});}
+function gaEfface(){try{document.cookie.split(';').forEach(function(c){
+  var n=c.split('=')[0].trim();
+  if(n.indexOf('_ga')===0||n==='_gid'){
+   document.cookie=n+'=; Max-Age=0; path=/';
+   document.cookie=n+'=; Max-Age=0; path=/; domain='+location.hostname}})}catch(e){}}
+function ckFerme(){var d=B('rgpd');if(d)d.hidden=true}
+function ckOuvre(){var d=B('rgpd');if(d)d.hidden=false}
+function ckChoix(v){ckEcrit(v);ckFerme();
+ if(v==='oui')gaCharge();else gaEfface();
+ if(typeof quiDemarre==='function')quiDemarre()}
+(function(){var d=B('rgpd');if(!d)return;
+ var o=B('ck-oui'),n=B('ck-non');
+ if(o)o.onclick=function(){ckChoix('oui')};
+ if(n)n.onclick=function(){ckChoix('non')};
+ /* fermer sans choisir vaut refus : on ne depose rien */
+ d.addEventListener('click',function(e){if(e.target===d)ckChoix('non')});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!d.hidden)ckChoix('non')});
+ var b=B('ck-b');if(b)b.onclick=ckOuvre;
+ if(ckLu()==='oui')gaCharge()})();
+
 var QCLE='qui-suis-je';
 function qLire(){try{return localStorage.getItem(QCLE)}catch(e){return null}}
 function qEcrire(v){try{localStorage.setItem(QCLE,v)}catch(e){}}
@@ -837,9 +874,12 @@ function qFerme(){var d=B('qui');if(d)d.hidden=true}
  d.addEventListener('click',function(e){if(e.target===d)qNon()});
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!d.hidden)qNon()});
  var b=B('qui-b');if(b)b.onclick=qOuvre;
+ if(ckLu()===null){ckOuvre();return}
+ quiDemarre()})();
+function quiDemarre(){
  var v=qLire();
  if(!v)setTimeout(qOuvre,700);
- else if(v!=='non'&&P(v))setTimeout(function(){centreSur(v)},200)})();
+ else if(v!=='non'&&P(v))setTimeout(function(){centreSur(v)},200)}
 
 /* ---------- onglet Cousins ---------- */
 let cousSel=0;
